@@ -9,7 +9,13 @@
         "url": "https://github.com/doofin/vsc-scalajs-demo"
     },
     "activationEvents": [
-        "*"
+        "onLanguage:scala",
+        "onLanguage:java",
+        "workspaceContains:build.sbt",
+        "workspaceContains:build.sc",
+        "workspaceContains:project/build.properties",
+        "workspaceContains:src/main/scala",
+        "onCommand:extension.helloWorld"
     ],
     "categories": [
         "Other"
@@ -22,10 +28,12 @@
         "node-fetch": "2.6.0",
         "vscode-languageclient": "9.0.1",
         "vscode-languageserver": "9.0.1",
-        "vscode-languageserver-textdocument": "1.0.11"
+        "vscode-languageserver-textdocument": "1.0.11",
+        "yauzl": "3.4.0"
     },
     "devDependencies": {
         "@types/vscode": "^1.73.0",
+        "@types/yauzl": "^3.4.0",
         "@vscode/test-cli": "^0.0.15",
         "@vscode/test-electron": "^3.1.0"
     },
@@ -38,8 +46,32 @@
             {
                 "command": "extension.helloWorld",
                 "title": "Hello World"
+            },
+            {
+                "command": "metalsMvp.importBuild",
+                "title": "Metals MVP: Import Build"
             }
         ],
+        "configuration": {
+            "title": "Metals",
+            "properties": {
+                "metals.serverVersion": {
+                    "type": "string",
+                    "default": "1.6.9",
+                    "description": "Pinned version of the Metals server to launch."
+                },
+                "metals.javaVersion": {
+                    "type": "string",
+                    "default": "17",
+                    "description": "Minimum Java version required to run Metals."
+                },
+                "metals.metalsJavaHome": {
+                    "type": "string",
+                    "default": "",
+                    "description": "Optional Java home directory used to run Metals."
+                }
+            }
+        },
         "menus": {
             "file/newFile": [
                 {

@@ -9,7 +9,9 @@ val npmDeps = Seq(
   "@types/vscode" -> "1.96.0",
   "@types/node" -> "16.11.7",
   "@types/node-fetch" -> "2.5.12",
+  "@types/yauzl" -> "3.4.0",
   "@vscode/prompt-tsx" -> "0.3.0-alpha.18",
+  "yauzl" -> "3.4.0",
   "vscode-languageclient" -> "9.0.1"
 )
 

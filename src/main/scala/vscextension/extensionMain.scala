@@ -13,7 +13,7 @@ object extensionMain {
   /** The main entry for the extension, called when activated first time.
     */
   @JSExportTopLevel("activate") // Exports the function to javascript so that VSCode can load it
-  def activate(context: vscode.ExtensionContext): Unit = {
+  def activate(context: vscode.ExtensionContext): js.Promise[Unit] = {
     showMessageAndLog("congrats, your scala.js vscode extension is loaded")
 
     // register all commands
@@ -40,15 +40,15 @@ object extensionMain {
       showMessageAndLog(s"config loaded: $cfg")
     }
 
-    // language server client sample
-    lsp.start(context)
-
     // webview
     // webview.showWebviewPanel()
 
     // show an icon in the status bar at the bottom
     statusBar.createStatusBarItem(context)
 
+    MetalsMvp.start(context.asInstanceOf[js.Dynamic])
   }
 
+  @JSExportTopLevel("deactivate")
+  def deactivate(): js.Promise[Unit] = MetalsMvp.stop()
 }
