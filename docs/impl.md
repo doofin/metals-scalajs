@@ -5,8 +5,15 @@ This document is mostly hand-written, not generated from AI. so this should be t
 
 - original implementation is in `src-res/metals-vscode`. server side logic is src-res/metals/
 - an half done Scala.js migration is at `src-ref/scalaMetals-half`, which can be utilized
-- check the library `com.ecofunctor.vsc` for existing Scala.js bindings and utilities, including integration test utils that can be reused in the migration.
 
+## principles:
+- keep the migration incremental, starting with the most crucial features and gradually expanding.
+- DRY: check the library `com.ecofunctor.vsc` for existing Scala.js bindings and utilities, including integration test utils that can be reused in the migration. 
+- use functional programming principles, but don’t overcomplicate. don't use recursion unnecessarily. 
+- write modular and reusable code.
+- use metals mcp.
+
+## actual steps
 1st step:
 - understand the existing TypeScript implementation and identify the components that need to be migrated to Scala.js. write down the information in a new file metals-typescript.md
 - think about how to do the migration and document the plan in a new file impl-plan.md
@@ -14,3 +21,5 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - analyze how the original one in `src-res/metals-vscode` do for those MVP features.
 - list the crucial tools invoked by the extension, such as Java, Coursier, and Metals, etc. and understand how they are used in the MVP features
 
+2nd step: implement the MVP:
+- assume we have a installed JDK, installed Coursier, and network access to resolve a pinned Metals version.
