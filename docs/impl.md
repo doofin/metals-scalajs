@@ -1,0 +1,16 @@
+# implementation notes
+This project aims to migrate the existing metals vscode extension(written in TypeScript) to a Scala.js-based implementation.
+
+This document is mostly hand-written, not generated from AI. so this should be treated with high confidence.
+
+- original implementation is in `src-res/metals-vscode`. server side logic is src-res/metals/
+- an half done Scala.js migration is at `src-ref/scalaMetals-half`, which can be utilized
+- check the library `com.ecofunctor.vsc` for existing Scala.js bindings and utilities, including integration test utils that can be reused in the migration.
+
+1st step:
+- understand the existing TypeScript implementation and identify the components that need to be migrated to Scala.js. write down the information in a new file metals-typescript.md
+- think about how to do the migration and document the plan in a new file impl-plan.md
+- think about the first steps, like bloop integration, get java home, connect to the metals server, etc and whats a good MVP.
+- analyze how the original one in `src-res/metals-vscode` do for those MVP features.
+- list the crucial tools invoked by the extension, such as Java, Coursier, and Metals, etc. and understand how they are used in the MVP features
+
