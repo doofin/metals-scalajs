@@ -7,8 +7,11 @@ import scala.scalajs.js.annotation.JSImport
 import typings.vscode.mod as vscode
 import typings.node.childProcessMod as childProcess
 import typings.node.pathMod
+// import typings.yauzl.mod as yauzl
 
 import com.ecofunctor.vsc.facade.vsLanguageClient
+import com.ecofunctor.vsc.facade.vscodeUtils.*
+import vscode.Disposable
 
 @js.native
 @JSImport("yauzl", JSImport.Namespace)
@@ -28,9 +31,9 @@ object MetalsMvp {
   private val RequiredVmOptionsPath = "META-INF/metals-required-vm-options.txt"
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
 
-  def start(context: js.Dynamic): js.Promise[Unit] = {
+  def start(context: vscode.ExtensionContext): js.Promise[Unit] = {
     val output = vscode.window.createOutputChannel("Metals")
-    context.subscriptions.push(output)
+    context.pushDisposable(output.asInstanceOf[vscode.Disposable])
     output.appendLine("Starting Metals Scala.js MVP.")
 
     val configuration = vscode.workspace.getConfiguration("metals")
@@ -292,7 +295,7 @@ object MetalsMvp {
   }
 
   private def startClient(
-      context: js.Dynamic,
+      context: vscode.ExtensionContext,
       output: vscode.OutputChannel,
       serverVersion: String,
       java: String,
@@ -347,7 +350,7 @@ object MetalsMvp {
         clientOptions.asInstanceOf[vsLanguageClient.LanguageClientOptions]
       )
     activeClient = Some(client)
-    context.subscriptions.push(client)
+    context.pushDisposable(client.asInstanceOf[vscode.Disposable])
     output.appendLine(s"Launching Metals $serverVersion.")
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
@@ -379,7 +382,7 @@ object MetalsMvp {
         "metalsMvp.importBuild",
         importBuildHandler
       )
-      context.subscriptions.push(importBuild)
+      context.pushDisposable(importBuild)
       ()
     }
   }

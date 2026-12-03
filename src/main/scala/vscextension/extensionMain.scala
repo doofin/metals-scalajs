@@ -46,7 +46,7 @@ object extensionMain {
     // show an icon in the status bar at the bottom
     statusBar.createStatusBarItem(context)
 
-    MetalsMvp.start(context.asInstanceOf[js.Dynamic])
+    MetalsMvp.start(context)
   }
 
   @JSExportTopLevel("deactivate")
