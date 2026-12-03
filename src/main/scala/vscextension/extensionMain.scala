@@ -1,0 +1,54 @@
+package vscextension
+
+import scala.scalajs.js
+import scala.scalajs.js.annotation.JSExportTopLevel
+
+import typings.vscode.mod as vscode
+
+import com.ecofunctor.vsc.facade.vscodeUtils.*
+import com.ecofunctor.vsc.*
+
+object extensionMain {
+
+  /** The main entry for the extension, called when activated first time.
+    */
+  @JSExportTopLevel("activate") // Exports the function to javascript so that VSCode can load it
+  def activate(context: vscode.ExtensionContext): Unit = {
+    showMessageAndLog("congrats, your scala.js vscode extension is loaded")
+
+    // register all commands
+    commands.registerAllCommands(context)
+
+    // show the current language of the document
+    documentProps.showProps
+
+    // register inline completions like github copilot
+    inlineCompletions.registerInlineCompletions()
+
+    // quick pick palette, like command palette
+    // quickPick.showQuickPick()
+
+    // code actions like quick fixes
+    CodeActions.registerCodeActions(context)
+
+    // semantic syntax highlighting for TODO markers in Scala files
+    SyntaxHighlighting.register(context)
+
+    vscode.workspace.rootPath.foreach { projectRoot =>
+      io.fileIO.createFile(projectRoot)
+      val cfg = io.config.loadConfig(projectRoot + "/.vscode/settings.json")
+      showMessageAndLog(s"config loaded: $cfg")
+    }
+
+    // language server client sample
+    lsp.start(context)
+
+    // webview
+    // webview.showWebviewPanel()
+
+    // show an icon in the status bar at the bottom
+    statusBar.createStatusBarItem(context)
+
+  }
+
+}
