@@ -1,8 +1,8 @@
 package vscextension
 
-object MetalsMvpSupport {
+object MetalsParse {
   val DefaultServerVersion = "1.6.9"
-  val DefaultJavaVersion = 17
+  val DefaultJavaVersion = 25
 
   private val JavaVersionPattern =
     """(?i)(?:openjdk|java) version "(?:1\.)?\d+""".r
@@ -20,9 +20,11 @@ object MetalsMvpSupport {
     }
 
   def requiredJavaVersion(value: String): Either[String, Int] =
-    value.toIntOption.filter(_ >= DefaultJavaVersion).toRight(
-      s"metals.javaVersion must be an integer of at least $DefaultJavaVersion."
-    )
+    value.toIntOption
+      .filter(_ >= DefaultJavaVersion)
+      .toRight(
+        s"metals.javaVersion must be an integer of at least $DefaultJavaVersion."
+      )
 
   def metalsCoordinate(version: String): Either[String, String] =
     if (ServerVersionPattern.matches(version)) {

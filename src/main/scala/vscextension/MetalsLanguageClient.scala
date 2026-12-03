@@ -1,0 +1,105 @@
+package vscextension
+
+import scala.scalajs.js
+import scala.scalajs.js.JSConverters.*
+import typings.vscode.mod as vscode
+
+import com.ecofunctor.vsc.facade.vsLanguageClient
+import com.ecofunctor.vsc.facade.vscodeUtils.*
+
+object MetalsLanguageClient {
+  private var activeClient: Option[vsLanguageClient.LanguageClient] = None
+
+  def start(
+      context: vscode.ExtensionContext,
+      output: vscode.OutputChannel,
+      serverVersion: String,
+      runtime: MetalsRuntime
+  ): js.Promise[Unit] = {
+    val serverArgs = runtime.requiredVmOptions.toSeq ++ Seq(
+      "-Xss4m",
+      "-Xms100m",
+      "-Dmetals.client=vscode",
+      "-classpath",
+      runtime.classpath,
+      "scala.meta.metals.Main"
+    )
+
+    val executable = js.Dynamic
+      .literal(
+        command = runtime.java,
+        args = serverArgs.toJSArray,
+        options = js.Dynamic.literal(env = js.Dynamic.global.process.env)
+      )
+      .asInstanceOf[vsLanguageClient.Executable]
+
+    val serverOptions = vsLanguageClient.ServerOptions(executable, executable)
+
+    val documentSelector = js.Array(
+      vsLanguageClient.DocumentFilter("file", "scala"),
+      vsLanguageClient.DocumentFilter("file", "java")
+    )
+    val clientOptions = vsLanguageClient
+      .LanguageClientOptions(
+        documentSelector = documentSelector,
+        outputChannel = output,
+        initializationOptions = js.Dynamic.literal(
+          compilerOptions = js.Dynamic.literal(
+            completionCommand = "editor.action.triggerSuggest",
+            overrideDefFormat = "unicode",
+            parameterHintsCommand = "editor.action.triggerParameterHints"
+          )
+        )
+      )
+      .asInstanceOf[js.Dynamic]
+    clientOptions.updateDynamic("synchronize")(
+      js.Dynamic.literal(configurationSection = "metals")
+    )
+    val client =
+      new vsLanguageClient.LanguageClient(
+        "metals",
+        "Metals",
+        serverOptions,
+        clientOptions.asInstanceOf[vsLanguageClient.LanguageClientOptions]
+      )
+    activeClient = Some(client)
+    output.appendLine(s"Launching Metals $serverVersion.")
+    client.start().`then`[Unit] { _ =>
+      output.appendLine(s"Metals $serverVersion initialized.")
+      val importBuildHandler: Any => Any = (_: Any) => {
+        output.appendLine("Requesting Metals to import the build.")
+        client
+          .sendRequest[js.Any](
+            "workspace/executeCommand",
+            js.Dynamic.literal(command = "build-import")
+          )
+          .`then`[js.Any] { _ =>
+            client.sendRequest[js.Any](
+              "workspace/executeCommand",
+              js.Dynamic.literal(command = "build-connect")
+            )
+          }
+          .`then`[js.Any] { _ =>
+            client.sendRequest[js.Any](
+              "workspace/executeCommand",
+              js.Dynamic.literal(command = "list-build-targets")
+            )
+          }
+          .`then`[js.Any] { targets =>
+            output.appendLine("Metals build import completed.")
+            targets
+          }
+      }
+      val importBuild =
+        vscode.commands.registerCommand("metalsMvp.importBuild", importBuildHandler)
+      context.pushDisposable(importBuild.asInstanceOf[vscode.Disposable])
+      ()
+    }
+  }
+
+  def stop(): js.Promise[Unit] = {
+    val client = activeClient
+    activeClient = None
+    client.fold(js.Promise.resolve(()))(_.stop())
+  }
+}

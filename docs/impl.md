@@ -23,3 +23,4 @@ This document is mostly hand-written, not generated from AI. so this should be t
 
 2nd step: implement the MVP:
 - assume we have a installed JDK, installed Coursier, and network access to resolve a pinned Metals version.
+- what's the current state of the MVP and the current issues? maybe language client version mismatches?

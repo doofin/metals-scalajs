@@ -46,9 +46,9 @@ object extensionMain {
     // show an icon in the status bar at the bottom
     statusBar.createStatusBarItem(context)
 
-    MetalsMvp.start(context)
+    MetalsClient.start(context)
   }
 
   @JSExportTopLevel("deactivate")
-  def deactivate(): js.Promise[Unit] = MetalsMvp.stop()
+  def deactivate(): js.Promise[Unit] = MetalsClient.stop()
 }
