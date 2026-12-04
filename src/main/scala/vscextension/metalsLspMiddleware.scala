@@ -9,6 +9,12 @@ import scala.scalajs.js
 import vscode.SymbolKind
 import scala.scalajs.js.Promise
 
+/** middleware can intercept and modify LSP requests and responses, such as filtering document
+  * symbols.
+  *
+  * this middleware specifically filters document symbols to include only methods, functions,
+  * modules, and objects.
+  */
 object metalsLspMiddleware {
   def filter(symbol: vscode.DocumentSymbol): Boolean = {
     val kind = symbol.kind
@@ -50,19 +56,20 @@ object metalsLspMiddleware {
   def filterSymbolMiddleware(): Middleware = {
     val middleware = Middleware()
     val filtered: documentSymbolProviderT = (document, token, next) => {
+      // must be cast to js function. typings for next is wrong previously
       val nextF =
         next.asInstanceOf[
-          (vscode.TextDocument, vscode.CancellationToken) => providerF
+          js.Function2[vscode.TextDocument, vscode.CancellationToken, providerF]
         ]
       val result = nextF(document, token)
 
       Promise
-        .resolve(result)
+        .resolve(result.asInstanceOf[js.Array[vscode.DocumentSymbol]])
         .`then` { symbols =>
           if (symbols == null || js.isUndefined(symbols))
             symbols
           else
-            filterSymbols(symbols.asInstanceOf[js.Array[vscode.DocumentSymbol]])
+            filterSymbols(symbols)
         }
         .asInstanceOf[providerF]
     }
