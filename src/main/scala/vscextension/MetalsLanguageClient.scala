@@ -50,18 +50,22 @@ object MetalsLanguageClient {
             overrideDefFormat = "unicode",
             parameterHintsCommand = "editor.action.triggerParameterHints"
           )
-        )
+        ),
+        middleware = vscextension.metalsLspMiddleware.filterSymbolMiddleware()
       )
+
+    clientOptions
       .asInstanceOf[js.Dynamic]
-    clientOptions.updateDynamic("synchronize")(
-      js.Dynamic.literal(configurationSection = "metals")
-    )
+      .updateDynamic("synchronize")(
+        js.Dynamic.literal(configurationSection = "metals")
+      )
+
     val client =
       new vsLanguageClient.LanguageClient(
         "metals",
         "Metals",
         serverOptions,
-        clientOptions.asInstanceOf[vsLanguageClient.LanguageClientOptions]
+        clientOptions
       )
     activeClient = Some(client)
     output.appendLine(s"Launching Metals $serverVersion.")

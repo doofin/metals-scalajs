@@ -11,6 +11,8 @@ import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 import IntegrationTestMain.thisExtension
 import vscode.SymbolKind
 
+import metalsLspMiddleware.*
+
 object metalsImportSuite {
   private val fixtureUri = {
     val workspace = vscode.workspace.workspaceFolders.toOption
@@ -62,16 +64,23 @@ object metalsImportSuite {
                 "no document symbols for the Scala fixture."
               )
 
-              val allNames = flattenSymbols(documentSymbols)
-              val expectedNames = Set("Main", "greeting", "main", "obj1", "cls1")
-              val missingNames = expectedNames -- allNames
+              val allSymbols = flattenSymbols(documentSymbols)
+              val allNames = allSymbols.map(_.name)
+              val expectedNames = Set("Main", "greeting", "main", "obj1")
+              val expectedKinds: Set[SymbolKind] =
+                Set(SymbolKind.Method, SymbolKind.Function, SymbolKind.Module, SymbolKind.Object)
+              val unexpectedKinds = allSymbols.filterNot(symbol => expectedKinds.contains(symbol.kind))
 
               // Document symbol names: Main:1, cls1:4, greeting:5, main:5, obj1:1
               consoleLog(s"Document symbol names: ${allNames.toSeq.sorted.mkString(", ")}")
 
               assert(
-                missingNames.isEmpty,
-                s"Expected document symbols to include all fixture symbols; missing: ${missingNames.mkString(", ")}"
+                allNames == expectedNames,
+                s"Expected symbols $expectedNames but got $allNames"
+              )
+              assert(
+                unexpectedKinds.isEmpty,
+                s"Unexpected symbol kinds: ${unexpectedKinds.map(_.kind).mkString(", ")}"
               )
             }
 
@@ -79,23 +88,5 @@ object metalsImportSuite {
       }
 
     }
-
-  /** the vscode.DocumentSymbol structure is a tree, where each symbol can have child symbols.
-    *
-    * @param symbols
-    * @return
-    */
-  def flattenSymbols(symbols: js.Array[vscode.DocumentSymbol]): Set[String] = {
-    val names = scala.collection.mutable.Set.empty[String]
-    def collectNames(symbol: vscode.DocumentSymbol): Unit = {
-      val kind = SymbolKind(symbol.kind.asInstanceOf[Double])
-      names += s"${symbol.name}"
-      if (symbol.children != null && !js.isUndefined(symbol.children)) {
-        symbol.children.iterator.foreach(collectNames)
-      }
-    }
-    symbols.iterator.foreach(collectNames)
-    names.toSet
-  }
 
 }

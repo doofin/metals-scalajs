@@ -30,3 +30,5 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - ok, run npm test again and debug
 - check MVP status, and what's the next step?
 - ok, let's test the document symbol
+- implement the lsp middleware to filter document symbols(just show methods, functions and objects) in a new file. remember to use com.ecofunctor.vsc
+- ok, I've implemented the LSP middleware to filter document symbols, but now no symbols are showing up. fix it
