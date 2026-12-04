@@ -1,13 +1,12 @@
 package vscextension
+import scala.scalajs.js
+import scala.scalajs.js.Promise
 
-import com.ecofunctor.vsc.lspMiddleware.*
 import typings.vscode.mod as vscode
 import typings.vscodeLanguageclient.libCommonClientMod.Middleware
-
-import scala.scalajs.js
-
 import vscode.SymbolKind
-import scala.scalajs.js.Promise
+
+import com.ecofunctor.vsc.lspMiddleware.*
 
 /** middleware can intercept and modify LSP requests and responses, such as filtering document
   * symbols.

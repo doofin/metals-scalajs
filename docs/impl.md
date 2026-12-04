@@ -32,3 +32,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - ok, let's test the document symbol
 - implement the lsp middleware to filter document symbols(just show methods, functions and objects) in a new file. remember to use com.ecofunctor.vsc
 - ok, I've implemented the LSP middleware to filter document symbols, but now no symbols are showing up. fix it
+
+3rd step: refine and expand the migration:
+- all good, what’s the recommended next steps 
+- the old extension sometimes delay on diagnostics, for example, when an error is resolved it's still showing up.
+- think about potential good different features/improvements that will possibly position our new extension differently from the original one and write down the ideas in new-features-plan.md
