@@ -28,3 +28,5 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - assume we have a installed JDK, installed Coursier, and network access to resolve a pinned Metals version.
 - what's the current state of the MVP and the current issues? maybe language client version mismatches?
 - ok, run npm test again and debug
+- check MVP status, and what's the next step?
+- ok, let's test the document symbol

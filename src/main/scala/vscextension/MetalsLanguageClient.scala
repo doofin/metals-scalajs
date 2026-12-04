@@ -75,12 +75,14 @@ object MetalsLanguageClient {
             js.Dynamic.literal(command = "build-import")
           )
           .`then`[js.Any] { _ =>
+            output.appendLine("Metals build import request completed.")
             client.sendRequest[js.Any](
               "workspace/executeCommand",
               js.Dynamic.literal(command = "build-connect")
             )
           }
           .`then`[js.Any] { _ =>
+            output.appendLine("Metals build connection request completed.")
             client.sendRequest[js.Any](
               "workspace/executeCommand",
               js.Dynamic.literal(command = "list-build-targets")

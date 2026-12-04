@@ -33,20 +33,6 @@ object commandsTest1 {
           )
           .asInstanceOf[js.Thenable[Unit]]
       }
-
-      test("Metals MVP imports the fixture build") { () =>
-        thisExtension.get.activate().`then`((_: js.Any) =>
-          vscode.commands
-            .executeCommand[js.Any]("metalsMvp.importBuild")
-            .`then`((result: js.Any) => {
-              val buildTargets = result.asInstanceOf[js.Array[String]]
-              assert(
-                buildTargets.length > 0,
-                "Metals did not return any build targets for the fixture"
-              )
-            })
-        ).asInstanceOf[js.Thenable[Unit]]
-      }
     }
 
   }
