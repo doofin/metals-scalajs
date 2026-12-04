@@ -139,10 +139,19 @@ def openVSCodeTask(openVscode: Boolean = true): Def.Initialize[Task[Unit]] =
       val log = (ThisProject / streams).value.log
 
       val path = base.getCanonicalPath
+
+      val flags = Seq(
+        "--disable-extensions",
+        "--extensionDevelopmentPath",
+        path,
+        "test-fixtures/metals-mvp" // open this folder when launching VSCode
+      )
+      val params = flags.mkString(" ")
+      mLog(s"VSCode launch params: ${params}")
       // launch vscode
       if (openVscode) {
         mLog("[opening] vscode")
-        s"code --extensionDevelopmentPath=$path" ! log
+        s"code ${params}" ! log
       }
       ()
     }
