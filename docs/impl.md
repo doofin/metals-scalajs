@@ -37,3 +37,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - all good, what’s the recommended next steps 
 - the old extension sometimes delay on diagnostics, for example, when an error is resolved it's still showing up.
 - think about potential good different features/improvements that will possibly position our new extension differently from the original one and write down the ideas in new-features-plan.md
+
+
+## new features
+Here's potential new features aside from the original extension:
+- scala REPL like interactive scala , or haskell style REPL
+- 
