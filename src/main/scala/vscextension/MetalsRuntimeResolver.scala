@@ -7,31 +7,21 @@ import scala.scalajs.js.annotation.JSImport
 import typings.vscode.mod as vscode
 import typings.node.childProcessMod as childProcess
 import typings.node.pathMod
+import typings.node.processMod as process
 import scala.scalajs.js.Promise
 
 import jsUtils.*
 
-@js.native
-@JSImport("yauzl", JSImport.Namespace)
-private object Yauzl extends js.Object {
-  val open: js.Function3[
-    String,
-    js.Any,
-    js.Function2[js.Any, js.Any, Unit],
-    Unit
-  ] = js.native
-}
+object MetalsRuntimeResolver {
+  final case class ProcessOutput(stdout: String, stderr: String)
 
-private final case class ProcessOutput(stdout: String, stderr: String)
-
-private[vscextension] final case class MetalsRuntime(
-    java: String,
-    classpath: String,
-    requiredVmOptions: js.Array[String]
-)
-
-private[vscextension] object MetalsRuntimeResolver {
-  private val RequiredVmOptionsPath = "META-INF/metals-required-vm-options.txt"
+  final case class MetalsRuntime(
+      java: String,
+      classpath: String,
+      requiredVmOptions: js.Array[String]
+  )
+  private val RequiredVmOptionsPath =
+    "META-INF/metals-required-vm-options.txt"
 
   def resolve(
       configuredJavaHome: String,
@@ -52,14 +42,17 @@ private[vscextension] object MetalsRuntimeResolver {
       requiredVersion: Int,
       output: vscode.OutputChannel
   ): js.Promise[String] = {
-    val environmentHomeValue = js.Dynamic.global.process.env.selectDynamic("JAVA_HOME")
+    val environmentHomeValue =
+      js.Dynamic.global.process.env.selectDynamic("JAVA_HOME")
+
     val environmentHome =
       if (js.isUndefined(environmentHomeValue) || environmentHomeValue == null) ""
       else environmentHomeValue.asInstanceOf[String]
     val homes = Seq(configuredHome, environmentHome).filter(_.trim.nonEmpty).distinct
     val javaExecutable =
-      if (js.Dynamic.global.process.platform.asInstanceOf[String] == "win32") "java.exe"
+      if (process.platform.asInstanceOf[String] == "win32") "java.exe"
       else "java"
+
     val candidates =
       homes.map(home => pathMod.join(home, "bin", javaExecutable)) :+ "java"
 

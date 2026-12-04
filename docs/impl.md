@@ -12,6 +12,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - use functional programming principles, but don’t overcomplicate. don't use recursion unnecessarily. 
 - write modular and reusable code.
 - use metals mcp.
+- unit test: `sbt test`
+- integration test: `npm test`
+
 
 ## actual steps
 1st step:
@@ -24,3 +27,4 @@ This document is mostly hand-written, not generated from AI. so this should be t
 2nd step: implement the MVP:
 - assume we have a installed JDK, installed Coursier, and network access to resolve a pinned Metals version.
 - what's the current state of the MVP and the current issues? maybe language client version mismatches?
+- ok, run npm test again and debug

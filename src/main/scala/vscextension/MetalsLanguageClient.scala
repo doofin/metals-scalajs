@@ -2,6 +2,7 @@ package vscextension
 
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
+import vscextension.MetalsRuntimeResolver.MetalsRuntime
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.facade.vsLanguageClient

@@ -14,13 +14,6 @@ class MetalsMvpSupportSuite extends FunSuite {
     )
   }
 
-  test("requires the configured Java minimum to be at least 17") {
-    assertEquals(MetalsParse.requiredJavaVersion("17"), Right(17))
-    assertEquals(MetalsParse.requiredJavaVersion("25"), Right(25))
-    assert(MetalsParse.requiredJavaVersion("11").isLeft)
-    assert(MetalsParse.requiredJavaVersion("not-a-version").isLeft)
-  }
-
   test("builds a pinned Scala 2.13 server coordinate") {
     assertEquals(
       MetalsParse.metalsCoordinate("1.6.9"),

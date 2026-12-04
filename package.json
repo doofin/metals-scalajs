@@ -62,7 +62,7 @@
                 },
                 "metals.javaVersion": {
                     "type": "string",
-                    "default": "17",
+                    "default": "25",
                     "description": "Minimum Java version required to run Metals."
                 },
                 "metals.metalsJavaHome": {
