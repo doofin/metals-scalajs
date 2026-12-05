@@ -44,6 +44,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - move lsp client request commands to a separate file for better modularity
 
 
+4th phase: 
+- setup github release actions so that users can easily download it.
+
 ## new features
 Here's potential new features aside from the original extension:
 - scala REPL like interactive scala , or haskell style REPL

@@ -13,6 +13,7 @@ object MetalsClient {
     val output = vscode.window.createOutputChannel("Metals")
     context.pushDisposable(output.asInstanceOf[vscode.Disposable])
     output.appendLine("Starting Metals Scala.js MVP.")
+    codeFormatter.initialize(output)
 
     val configuration = vscode.workspace.getConfiguration("metals")
     val serverVersion =

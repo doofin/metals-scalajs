@@ -8,13 +8,10 @@ import com.ecofunctor.vsc.facade.vsLanguageClient
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
+import metalsServerCmds.*
 
 object MetalsCodeLens {
 
-  private val RunSessionCommand = "metals-run-session-start"
-  private val DebugSessionCommand = "metals-debug-session-start"
-  private val CompileTargetCommand = "compile-target"
-  private val DebugAdapterStartCommand = "debug-adapter-start"
 
   def initializationOptions(compilerOptions: js.Dynamic): js.Dynamic =
     js.Dynamic.literal(

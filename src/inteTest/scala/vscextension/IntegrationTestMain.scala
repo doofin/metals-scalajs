@@ -25,6 +25,7 @@ object IntegrationTestMain {
 
     commandsTest1.test1()
     metalsImportSuite.suite1()
+    codeFormatterTest.formatterSuite()
     codeLensTest.lensSuite1()
 
     // integration tests for Munit. put your Munit test suites here
