@@ -6,7 +6,7 @@ import vscextension.MetalsRuntimeResolver.MetalsRuntime
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.facade.vsLanguageClient
-import com.ecofunctor.vsc.facade.vscodeUtils.*
+import com.ecofunctor.vsc.facade.vscodeUtils.pushDisposable
 
 object MetalsLanguageClient {
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
@@ -44,8 +44,8 @@ object MetalsLanguageClient {
       .LanguageClientOptions(
         documentSelector = documentSelector,
         outputChannel = output,
-        initializationOptions = js.Dynamic.literal(
-          compilerOptions = js.Dynamic.literal(
+        initializationOptions = MetalsCodeLens.initializationOptions(
+          js.Dynamic.literal(
             completionCommand = "editor.action.triggerSuggest",
             overrideDefFormat = "unicode",
             parameterHintsCommand = "editor.action.triggerParameterHints"
@@ -71,6 +71,8 @@ object MetalsLanguageClient {
     output.appendLine(s"Launching Metals $serverVersion.")
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
+      MetalsCodeLens.register(context, client, output)
+
       val importBuildHandler: Any => Any = (_: Any) => {
         output.appendLine("Requesting Metals to import the build.")
         client

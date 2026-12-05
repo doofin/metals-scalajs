@@ -7,5 +7,9 @@ object Main {
   }
   object obj1 {}
   class cls1 {}
+  def run=
+  {
+  new cls1()
+  }
   
 }

@@ -87,11 +87,8 @@ feedback show a gap.
 
 ### 4. Scala-focused symbol navigation modes
 
-**Priority: low-to-medium; build on the current document-symbol middleware**
-
 The current middleware experiments with a compact outline containing methods,
-functions, modules, and objects. This could become a deliberate, optional
-Scala-oriented navigation mode rather than a hard-coded filter.
+functions, modules, and objects. 
 
 - Compare the current behavior with upstream before claiming a distinction.
 - Consider selectable views, such as a compact object/method outline and a
@@ -101,26 +98,6 @@ Scala-oriented navigation mode rather than a hard-coded filter.
 - Test nested objects/classes and verify that filtering never makes relevant
   methods unreachable.
 
-**Possible distinction:** a configurable outline optimized for navigating
-Scala source, while retaining the complete view for users who need it.
-
-### 5. A small Scala.js extension-authoring layer
-
-**Priority: exploratory; long-term**
-
-If this project is also intended to be a reusable Scala.js extension platform,
-consider extracting stable typed helpers for registering VS Code features,
-language-client middleware, commands, and lifecycle resources.
-
-- Build on existing `com.ecofunctor.vsc` helpers rather than creating a
-  competing abstraction.
-- Keep JavaScript interop explicit and narrow; expose only APIs proven by
-  real features in this extension.
-- Validate the value with a second small extension or independently useful
-  example before treating the layer as a supported public API.
-
-**Possible distinction:** Scala teams can author and test extension-host
-behavior in Scala while continuing to use the VS Code and Metals ecosystems.
 
 ## Inspiration from upstream issue reports
 
@@ -152,18 +129,31 @@ recoverable, and non-invasive tooling**. Before adopting any item, check its
 current upstream status and confirm the issue is in extension-host scope rather
 than something Metals itself should fix.
 
-## Recommended sequence
+### Ideas from Metals feature requests
 
-1. Finish a parity inventory and mark which ideas are already supported by
-   upstream.
-2. Investigate and reproduce diagnostic staleness; add a regression test
-   before implementing any special handling.
-3. If the cause is client-side and can be fixed without violating LSP
-   semantics, ship the freshness fix as the first quality differentiator.
-4. Add a minimal workspace-readiness summary only after the current startup
-   and build-import lifecycle has clear integration tests.
-5. Gather feedback before investing in offline setup, alternative symbol
-   views, or a public Scala.js authoring API.
+The [Metals feature-request backlog](https://github.com/scalameta/metals-feature-requests/issues)
+highlights a few potentially valuable workflows. Treat these as user-demand
+signals and verify current support before prioritizing:
+
+- **Keep editing useful when a build fails** ([#327](https://github.com/scalameta/metals-feature-requests/issues/327)):
+  retain as much completion/navigation support as possible with compile errors.
+- **Control compile cadence** ([#278](https://github.com/scalameta/metals-feature-requests/issues/278)):
+  offer clear on-save versus on-demand compilation choices for large projects
+  and refactors, if Metals exposes the necessary control.
+- **Choose the active cross-build target** ([#13](https://github.com/scalameta/metals-feature-requests/issues/13)):
+  make the selected platform and Scala version visible and let users choose
+  among targets for shared sources when supported.
+- **Richer semantic navigation** ([#94](https://github.com/scalameta/metals-feature-requests/issues/94)):
+  make references across overridden methods discoverable, relying on Metals'
+  semantic results rather than implementing search in the extension.
+- **Build-definition diagnostics** ([#143](https://github.com/scalameta/metals-feature-requests/issues/143)):
+  explore diagnostics for sbt files as a longer-term build-tool integration.
+
+Most of these depend on Metals, the compiler, or BSP—not just the VS Code
+client. A useful extension-side distinction would be to expose supported
+choices clearly, explain limitations, and provide focused tests, rather than
+duplicating language-server logic.
+
 
 ## Evaluation criteria
 
@@ -174,8 +164,3 @@ For each candidate, record:
   proposed.
 - Whether the extension host or Metals server owns the behavior.
 - A narrow acceptance test and a way to observe regressions.
-- Ongoing maintenance cost, including platform and LSP compatibility.
-
-Do not pursue an idea solely because Scala.js makes it possible. Prefer
-improvements that are visible to users, testable end to end, and do not
-duplicate responsibilities that Metals already handles well.

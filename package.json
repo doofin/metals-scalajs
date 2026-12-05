@@ -64,6 +64,15 @@
                 "title": "Metals MVP: Import Build"
             }
         ],
+        "debuggers": [
+            {
+                "type": "scala",
+                "label": "Scala",
+                "languages": [
+                    "scala"
+                ]
+            }
+        ],
         "configuration": {
             "title": "Metals",
             "properties": {

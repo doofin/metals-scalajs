@@ -14,7 +14,7 @@ object extensionMain {
     */
   @JSExportTopLevel("activate") // Exports the function to javascript so that VSCode can load it
   def activate(context: vscode.ExtensionContext): js.Promise[Unit] = {
-    showMessageAndLog("congrats, your scala.js vscode extension is loaded")
+    showMessageAndLog("scala.js vscode extension is loaded")
 
     // register all commands
     commands.registerAllCommands(context)
@@ -23,16 +23,16 @@ object extensionMain {
     documentProps.showProps
 
     // register inline completions like github copilot
-    inlineCompletions.registerInlineCompletions()
+    // inlineCompletions.registerInlineCompletions()
 
     // quick pick palette, like command palette
     // quickPick.showQuickPick()
 
     // code actions like quick fixes
-    CodeActions.registerCodeActions(context)
+    // CodeActions.registerCodeActions(context)
 
     // semantic syntax highlighting for TODO markers in Scala files
-    SyntaxHighlighting.register(context)
+    // SyntaxHighlighting.register(context)
 
     vscode.workspace.rootPath.foreach { projectRoot =>
       io.fileIO.createFile(projectRoot)
