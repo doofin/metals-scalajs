@@ -9,9 +9,6 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 import com.ecofunctor.vsc.inteTestUtils.*
 import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 import IntegrationTestMain.thisExtension
-import vscode.SymbolKind
-
-import metalsLspMiddleware.*
 
 object codeLensTest {
   private val workspaceUri = {
@@ -40,7 +37,7 @@ object codeLensTest {
                 )
                 .toFuture
             }
-            .map { codeLenses =>
+            .flatMap { codeLenses =>
               assert(
                 codeLenses != null && !js.isUndefined(codeLenses),
                 "Metals returned no CodeLenses for the MUnit test fixture."
@@ -83,7 +80,16 @@ object codeLensTest {
                 targets != null && targets.length > 0,
                 "Test CodeLens did not identify a build target."
               )
-              consoleLog(s"MUnit CodeLens: ${runTestCommand.get.selectDynamic("title")}")
+              val command = runTestCommand.get
+              vscode.commands
+                .executeCommand[js.Any](
+                  command.selectDynamic("command").asInstanceOf[String],
+                  params
+                )
+                .toFuture
+                .map { _ =>
+                  consoleLog(s"MUnit CodeLens executed: ${command.selectDynamic("title")}")
+                }
             }
 
         codeLensTest.toJSPromise

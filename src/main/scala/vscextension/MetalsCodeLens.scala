@@ -1,6 +1,7 @@
 package vscextension
 
 import scala.scalajs.js
+import scala.scalajs.js.annotation.JSImport
 
 import typings.vscode.mod as vscode
 
@@ -9,7 +10,15 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
 
+@js.native
+@JSImport("vscode", "debug")
+private object VSCodeDebug extends js.Object {
+  def startDebugging(folder: js.UndefOr[js.Any], configuration: js.Any): js.Promise[Boolean] =
+    js.native
+}
+
 object MetalsCodeLens {
+
   private val RunSessionCommand = "metals-run-session-start"
   private val DebugSessionCommand = "metals-debug-session-start"
   private val CompileTargetCommand = "compile-target"
@@ -107,11 +116,9 @@ object MetalsCodeLens {
               request = "launch",
               debugServer = debugPort
             )
-            val started = vscode.debug
-              .asInstanceOf[js.Dynamic]
-              .applyDynamic("startDebugging")(js.undefined, configuration)
-            started
-              .asInstanceOf[js.Promise[Boolean]]
+            // vscode.debug.startDebugging(js.undefined, configuration)
+            VSCodeDebug
+              .startDebugging(js.undefined, configuration)
               .`then`[Unit] { didStart =>
                 if (didStart) {
                   output.appendLine(

@@ -39,6 +39,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - think about potential good different features/improvements that will possibly position our new extension differently from the original one and write down the ideas in new-features-plan.md
 - analyze and think what features are already supported for free, as we have implemented the lsp client.
 - think about the code lens feature for unit tests, check the original implementation in `src-res/metals-vscode` 
+- when I click "test" CodeLens, it fails. fix this
 - think about formatting with scalafmt, check the original implementation.
 
 
