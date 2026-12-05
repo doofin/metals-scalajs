@@ -41,6 +41,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - think about the code lens feature for unit tests, check the original implementation in `src-res/metals-vscode` 
 - when I click "test" CodeLens, it fails. fix this
 - think about formatting with scalafmt, check the original implementation.
+- move lsp client request commands to a separate file for better modularity
 
 
 ## new features

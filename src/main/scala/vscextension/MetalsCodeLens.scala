@@ -1,7 +1,6 @@
 package vscextension
 
 import scala.scalajs.js
-import scala.scalajs.js.annotation.JSImport
 
 import typings.vscode.mod as vscode
 
@@ -9,13 +8,6 @@ import com.ecofunctor.vsc.facade.vsLanguageClient
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
-
-@js.native
-@JSImport("vscode", "debug")
-private object VSCodeDebug extends js.Object {
-  def startDebugging(folder: js.UndefOr[js.Any], configuration: js.Any): js.Promise[Boolean] =
-    js.native
-}
 
 object MetalsCodeLens {
 
@@ -116,19 +108,19 @@ object MetalsCodeLens {
               request = "launch",
               debugServer = debugPort
             )
-            // vscode.debug.startDebugging(js.undefined, configuration)
-            VSCodeDebug
-              .startDebugging(js.undefined, configuration)
-              .`then`[Unit] { didStart =>
-                if (didStart) {
-                  output.appendLine(
-                    s"${if (noDebug) "Running" else "Debugging"} test CodeLens."
-                  )
-                  ()
-                } else {
-                  rejected[Unit](error("VS Code did not start the Metals test session."))
-                }
+            val started = vscode.debug
+              .startDebugging((), configuration.asInstanceOf[vscode.DebugConfiguration])
+              .asInstanceOf[js.Promise[Boolean]]
+            started.`then`[Unit] { didStart =>
+              if (didStart) {
+                output.appendLine(
+                  s"${if (noDebug) "Running" else "Debugging"} test CodeLens."
+                )
+                ()
+              } else {
+                rejected[Unit](error("VS Code did not start the Metals test session."))
               }
+            }
           case None =>
             rejected[Unit](error(s"Metals returned an invalid debug server URI: ${uri.toString}"))
         }
