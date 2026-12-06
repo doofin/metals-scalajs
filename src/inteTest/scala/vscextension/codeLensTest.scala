@@ -9,6 +9,7 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 import com.ecofunctor.vsc.inteTestUtils.*
 import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 import IntegrationTestMain.thisExtension
+import metalsServerCmds.*
 
 object codeLensTest {
   private val workspaceUri = {
@@ -27,7 +28,7 @@ object codeLensTest {
           thisExtension.get
             .activate()
             .toFuture
-            .flatMap(_ => vscode.commands.executeCommand[js.Any]("compile-clean").toFuture)
+            .flatMap(_ => vscode.commands.executeCommand[js.Any](CompileCleanCommand).toFuture)
             .flatMap(_ => vscode.workspace.openTextDocument(testFixtureUri).toFuture)
             .flatMap { document =>
               vscode.commands
@@ -58,8 +59,7 @@ object codeLensTest {
                 .map(_.selectDynamic("command"))
                 .find { command =>
                   command != null && !js.isUndefined(command) &&
-                  command.selectDynamic("command").asInstanceOf[String] ==
-                    "metals-run-session-start" &&
+                  command.selectDynamic("command").asInstanceOf[String] == RunSessionCommand &&
                     command.selectDynamic("title").asInstanceOf[String].toLowerCase.contains("test")
                 }
 

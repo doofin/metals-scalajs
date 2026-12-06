@@ -28,7 +28,7 @@ object MetalsClient {
       ) match {
         case (Right(requiredJavaVersion), Right(coordinate)) =>
           chain(
-            MetalsRuntimeResolver.resolve(
+            metalsEnvironment.resolve(
               getVsConfigStr(configuration, "metalsJavaHome", ""),
               requiredJavaVersion,
               coordinate,

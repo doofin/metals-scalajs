@@ -20,7 +20,7 @@ object extensionMain {
     commands.registerAllCommands(context)
 
     // show the current language of the document
-    documentProps.showProps
+    // documentProps.showProps
 
     // register inline completions like github copilot
     // inlineCompletions.registerInlineCompletions()

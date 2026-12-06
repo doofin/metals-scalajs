@@ -12,7 +12,8 @@ import scala.scalajs.js.Promise
 
 import jsUtils.*
 
-object MetalsRuntimeResolver {
+// metalsEnvironment
+object metalsEnvironment {
   final case class ProcessOutput(stdout: String, stderr: String)
 
   final case class MetalsRuntime(

@@ -2,11 +2,13 @@ package vscextension
 
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
-import vscextension.MetalsRuntimeResolver.MetalsRuntime
+import vscextension.metalsEnvironment.MetalsRuntime
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.facade.vsLanguageClient
 import com.ecofunctor.vsc.facade.vscodeUtils.pushDisposable
+
+import metalsServerCmds.*
 
 object MetalsLanguageClient {
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
@@ -78,20 +80,20 @@ object MetalsLanguageClient {
         client
           .sendRequest[js.Any](
             "workspace/executeCommand",
-            js.Dynamic.literal(command = "build-import")
+            js.Dynamic.literal(command = BuildImportCommand)
           )
           .`then`[js.Any] { _ =>
             output.appendLine("Metals build import request completed.")
             client.sendRequest[js.Any](
               "workspace/executeCommand",
-              js.Dynamic.literal(command = "build-connect")
+              js.Dynamic.literal(command = BuildConnectCommand)
             )
           }
           .`then`[js.Any] { _ =>
             output.appendLine("Metals build connection request completed.")
             client.sendRequest[js.Any](
               "workspace/executeCommand",
-              js.Dynamic.literal(command = "list-build-targets")
+              js.Dynamic.literal(command = ListBuildTargetsCommand)
             )
           }
           .`then`[js.Any] { targets =>
