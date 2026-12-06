@@ -71,6 +71,10 @@
             {
                 "command": "metalsMvp.importBuild",
                 "title": "Metals MVP: Import Build"
+            },
+            {
+                "command": "metalsMvp.showProjectInfo",
+                "title": "Metals MVP: Show Project Info"
             }
         ],
         "debuggers": [

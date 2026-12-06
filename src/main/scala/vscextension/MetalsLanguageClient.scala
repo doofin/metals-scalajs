@@ -74,6 +74,7 @@ object MetalsLanguageClient {
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
       MetalsCodeLens.register(context, client, output)
+      mStatusBar.register(context, output)
 
       val importBuildHandler: Any => Any = (_: Any) => {
         output.appendLine("Requesting Metals to import the build.")

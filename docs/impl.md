@@ -42,7 +42,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - when I click "test" CodeLens, it fails. fix this
 - think about formatting with scalafmt, check the original implementation.
 - move lsp client request commands to a separate file for better modularity
-- Status Bar: add a 
+- Status Bar: add a status bar item "mScala", when clicked, show a dialog with current sbt project name and their platform type(jvm,js,native,etc)
 
 
 4th phase: 

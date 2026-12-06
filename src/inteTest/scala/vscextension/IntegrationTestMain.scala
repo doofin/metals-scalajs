@@ -27,6 +27,7 @@ object IntegrationTestMain {
     metalsImportSuite.suite1()
     codeFormatterTest.formatterSuite()
     codeLensTest.lensSuite1()
+    workspaceStatusTest.workspaceStatusSuite()
 
     // integration tests for Munit. put your Munit test suites here
     Seq(
