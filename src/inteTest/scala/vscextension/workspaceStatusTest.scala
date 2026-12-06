@@ -6,6 +6,7 @@ import scala.scalajs.js.JSConverters.*
 
 import typings.vscode.mod as vscode
 
+import com.ecofunctor.vsc.facade.vscodeUtils.*
 import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 
 object workspaceStatusTest {
@@ -32,19 +33,24 @@ object workspaceStatusTest {
             )
             .flatMap(vscode.window.showTextDocument(_).toFuture)
             .flatMap { _ =>
+              val output = vscode.window.createOutputChannel("Status bar integration test")
               vscode.commands
-                .executeCommand[String](projectInfo.ShowProjectInfoCommand)
+                .getCommands()
                 .toFuture
-            }
-            .map { message =>
-              assert(
-                message.contains("Project: metals-mvp"),
-                s"Unexpected project info message: $message"
-              )
-              assert(
-                message.contains("Platform: JVM"),
-                s"Unexpected platform info message: $message"
-              )
+                .flatMap { commands =>
+                  projectInfo.currentProjectInfo(output).map { message =>
+                    assert(commands.contains(projectInfo.ShowProjectInfoCommand))
+                    assert(
+                      message.contains("Project: metals-mvp"),
+                      s"Unexpected project info message: $message"
+                    )
+                    assert(
+                      message.contains("Platform: JVM"),
+                      s"Unexpected platform info message: $message"
+                    )
+                    output.dispose()
+                  }
+                }
             }
 
         statusTest.toJSPromise

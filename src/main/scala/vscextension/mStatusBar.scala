@@ -1,15 +1,15 @@
 package vscextension
 
-import scala.concurrent.ExecutionContext.Implicits.global
-import scala.concurrent.Future
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
+import scala.concurrent.ExecutionContext.Implicits.global
 
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.facade.vscodeUtils.*
+
 import projectInfo.*
-import jsUtils.*
+import vscode.MessageOptions
 
 object mStatusBar {
   def register(context: vscode.ExtensionContext, output: vscode.OutputChannel): Unit = {
@@ -18,17 +18,23 @@ object mStatusBar {
     item.tooltip = "Show the current sbt project and platform"
     item.command = ShowProjectInfoCommand
     item.show()
-    context.pushDisposable(item.asInstanceOf[vscode.Disposable])
 
-    // register the command to show project info
     val command = vscode.commands.registerCommand(
       ShowProjectInfoCommand,
       { _ =>
-        // panel.reveal()
-        currentProjectInfo(output).toJSPromise
+        currentProjectInfo(output).map { message =>
+          if (message != "Project selection cancelled.") {
+
+            val options = MessageOptions()
+            options.detail = message
+            // options.modal = true
+            vscode.window.showInformationMessage("Scala project information", options, "Close")
+          }
+          message
+        }.toJSPromise
       }
     )
 
-    context.pushDisposable(command.asInstanceOf[vscode.Disposable])
+    context.pushDisposables(item.asInstanceOf[vscode.Disposable], command)
   }
 }
