@@ -44,6 +44,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - move lsp client request commands to a separate file for better modularity
 - Status Bar: add a status bar item "mScala", when clicked, show a dialog with current sbt project name and their platform type(jvm,js,native,etc)
 - add support for commenting code. now i got "command 'extension.multiCommand.execute' not found"
+- add "sbt i" command to install vsix. 
+- add feature: go to matching braces
+- add code actions to generate brief docstrings(no parameters, returns) for methods and functions, objects, classes, etc. see see /home/tab73/work/pio-scala-ide/ for reference, utilize the document symbol information
 
 
 4th phase: 

@@ -2,5 +2,15 @@
     "comments": {
         "lineComment": "//",
         "blockComment": ["/*", "*/"]
-    }
+    },
+    "brackets": [
+        ["(", ")"],
+        ["[", "]"],
+        ["{", "}"]
+    ],
+    "colorizedBracketPairs": [
+        ["(", ")"],
+        ["[", "]"],
+        ["{", "}"]
+    ]
 }

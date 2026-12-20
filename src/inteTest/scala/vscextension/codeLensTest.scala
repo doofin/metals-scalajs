@@ -60,7 +60,7 @@ object codeLensTest {
                 .find { command =>
                   command != null && !js.isUndefined(command) &&
                   command.selectDynamic("command").asInstanceOf[String] == RunSessionCommand &&
-                    command.selectDynamic("title").asInstanceOf[String].toLowerCase.contains("test")
+                  command.selectDynamic("title").asInstanceOf[String].toLowerCase.contains("test")
                 }
 
               assert(runTestCommand.nonEmpty, "Metals did not provide a test run CodeLens.")

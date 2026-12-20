@@ -1,6 +1,6 @@
 {
-    "name": "vsc-scalajs-demo",
-    "displayName": "vsc-scalajs-demo",
+    "name": "metals-scalajs",
+    "displayName": "metals-scalajs",
     "description": "",
     "version": "0.0.1",
     "publisher": "doofin",
@@ -44,7 +44,7 @@
     "contributes": {
         "configurationDefaults": {
             "[scala]": {
-                "editor.defaultFormatter": "doofin.vsc-scalajs-demo",
+                "editor.defaultFormatter": "doofin.metals-scalajs",
                 "editor.formatOnPaste": true,
                 "editor.formatOnType": true,
                 "editor.formatOnSave": true,

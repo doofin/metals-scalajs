@@ -14,7 +14,7 @@ object extensionMain {
     */
   @JSExportTopLevel("activate") // Exports the function to javascript so that VSCode can load it
   def activate(context: vscode.ExtensionContext): js.Promise[Unit] = {
-    showMessageAndLog("scala.js vscode extension is loaded")
+    // showMessageAndLog("scala.js vscode extension is loaded")
 
     // register all commands
     commands.registerAllCommands(context)
@@ -28,8 +28,7 @@ object extensionMain {
     // quick pick palette, like command palette
     // quickPick.showQuickPick()
 
-    // code actions like quick fixes
-    // CodeActions.registerCodeActions(context)
+    scalaDocActions.register(context)
 
     // semantic syntax highlighting for TODO markers in Scala files
     // SyntaxHighlighting.register(context)
@@ -37,7 +36,7 @@ object extensionMain {
     vscode.workspace.rootPath.foreach { projectRoot =>
       io.fileIO.createFile(projectRoot)
       val cfg = io.config.loadConfig(projectRoot + "/.vscode/settings.json")
-      showMessageAndLog(s"config loaded: $cfg")
+      // showMessageAndLog(s"config loaded: $cfg")
     }
 
     // webview

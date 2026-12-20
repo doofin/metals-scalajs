@@ -8,17 +8,17 @@ import vscode.SymbolKind
 
 import com.ecofunctor.vsc.lspMiddleware.*
 
-/** middleware can intercept and modify LSP requests and responses, such as filtering document
-  * symbols.
-  *
-  * this middleware specifically filters document symbols to include only methods, functions,
-  * modules, and objects.
+/** Middleware that filters document symbols to include declarations supported by Scaladoc
+  * generation.
   */
 object metalsLspMiddleware {
   def filter(symbol: vscode.DocumentSymbol): Boolean = {
     val kind = symbol.kind
     kind == SymbolKind.Method || kind == SymbolKind.Function ||
-    kind == SymbolKind.Module || kind == SymbolKind.Object
+    kind == SymbolKind.Constructor || kind == SymbolKind.Class ||
+    kind == SymbolKind.Interface || kind == SymbolKind.Struct ||
+    kind == SymbolKind.Enum || kind == SymbolKind.Module ||
+    kind == SymbolKind.Namespace || kind == SymbolKind.Object
   }
 
   /** recursively filters the given array of document symbols, keeping only those that match the

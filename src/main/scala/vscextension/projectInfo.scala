@@ -19,6 +19,7 @@ object projectInfo {
 
   private case class BuildTarget(name: String, platform: String, sources: Seq[String])
 
+  // read the current project information
   def currentProjectInfo(output: vscode.OutputChannel): Future[String] =
     readTargets()
       .flatMap { targets =>
@@ -42,8 +43,7 @@ object projectInfo {
 
         selection.map {
           case Some(target) =>
-            val message = s"Project: ${target.name} | Platform: ${target.platform}"
-            vscode.window.showInformationMessage(message)
+            val message = s"Scala Projects: ${target.name} | Platform: ${target.platform}"
             message
           case None =>
             "Project selection cancelled."

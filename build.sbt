@@ -18,6 +18,7 @@ val npmDeps = Seq(
 lazy val launchVSCode = taskKey[Unit]("launch VS Code")
 lazy val prepareExtension = taskKey[Unit]("prepare extension")
 lazy val packageVsix = taskKey[Unit]("package the extension as a vsix")
+lazy val installVsix = taskKey[Unit]("package and install the extension in VS Code")
 
 // pure scala code without vscode api
 lazy val scalaPure = project
@@ -73,6 +74,28 @@ lazy val root: Project = project
         sys.error(s"Command failed ($exitCode): ${command.mkString(" ")}")
       }
     },
+    installVsix := {
+      packageVsix.value
+      val base = baseDirectory.value
+      val output = base / extOutdir
+      val vsixFileName =
+        Process(
+          Seq(
+            "node",
+            "-p",
+            "require('./package.json').name + '-' + require('./package.json').version + '.vsix'"
+          ),
+          base
+        ).!!.trim
+      val vsix = output / vsixFileName
+      if (!vsix.isFile)
+        sys.error(s"Expected the VSIX package at ${vsix.getAbsolutePath}")
+
+      val command = Seq("code", "--install-extension", vsix.getAbsolutePath)
+      val exitCode = Process(command, base).!(streams.value.log)
+      if (exitCode != 0)
+        sys.error(s"Command failed ($exitCode): ${command.mkString(" ")}")
+    },
     prepareExtension := prepareExtensionTask().value,
     launchVSCode := openVSCodeTask().value
   )
@@ -106,6 +129,7 @@ def prepareExtensionTask(): Def.Initialize[Task[Unit]] =
     IO.createDirectory(output / "server")
     IO.createDirectory(output / "test")
     IO.copyFile(base / "package.json", output / "package.json")
+    IO.copyFile(base / "language-configuration.json", output / "language-configuration.json")
     IO.copyFile(extensionBundle, output / "extension.js")
     val sourceMap = file(extensionBundle.getPath + ".map")
     if (sourceMap.exists) {
@@ -163,6 +187,7 @@ addCommandAlias("dev", "~fastOptJS")
 addCommandAlias("fix", ";scalafixEnable;scalafixAll;")
 addCommandAlias("p", "publishLocal")
 addCommandAlias("pkg", "packageVsix")
+addCommandAlias("i", "installVsix")
 addCommandAlias("open", ";fastOptJS;prepareExtension;launchVSCode")
 
 /* lazy val installDependencies = Def.task[Unit] {

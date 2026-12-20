@@ -25,6 +25,7 @@ object IntegrationTestMain {
 
     commandsTest1.test1()
     metalsImportSuite.suite1()
+    scalaDocActionsTest.registerSuite()
     codeFormatterTest.formatterSuite()
     codeLensTest.lensSuite1()
     workspaceStatusTest.workspaceStatusSuite()

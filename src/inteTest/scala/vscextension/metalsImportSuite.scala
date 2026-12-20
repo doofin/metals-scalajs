@@ -68,9 +68,15 @@ object metalsImportSuite {
 
               val allSymbols = flattenSymbols(documentSymbols)
               val allNames = allSymbols.map(_.name)
-              val expectedNames = Set("Main", "greeting", "main", "obj1", "run")
+              val expectedNames = Set("Main", "cls1", "greeting", "main", "obj1", "run")
               val expectedKinds: Set[SymbolKind] =
-                Set(SymbolKind.Method, SymbolKind.Function, SymbolKind.Module, SymbolKind.Object)
+                Set(
+                  SymbolKind.Method,
+                  SymbolKind.Function,
+                  SymbolKind.Module,
+                  SymbolKind.Object,
+                  SymbolKind.Class
+                )
               val unexpectedKinds =
                 allSymbols.filterNot(symbol => expectedKinds.contains(symbol.kind))
 

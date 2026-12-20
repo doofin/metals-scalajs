@@ -23,14 +23,7 @@ object mStatusBar {
       ShowProjectInfoCommand,
       { _ =>
         currentProjectInfo(output).map { message =>
-          if (message != "Project selection cancelled.") {
-
-            val options = MessageOptions()
-            options.detail = message
-            // options.modal = true
-            vscode.window.showInformationMessage("Scala project info:", options, "Close")
-          }
-          message
+          vscode.window.showInformationMessage(message)
         }.toJSPromise
       }
     )
