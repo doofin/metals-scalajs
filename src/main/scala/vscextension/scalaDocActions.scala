@@ -9,7 +9,19 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 object scalaDocActions {
-  private val actionTitle = "Generate brief Scaladoc"
+  private val actionTitle = "Add Scaladoc"
+  private val documentableKinds = Set(
+    vscode.SymbolKind.Method,
+    vscode.SymbolKind.Function,
+    vscode.SymbolKind.Constructor,
+    vscode.SymbolKind.Class,
+    vscode.SymbolKind.Interface,
+    vscode.SymbolKind.Struct,
+    vscode.SymbolKind.Enum,
+    vscode.SymbolKind.Module,
+    vscode.SymbolKind.Namespace,
+    vscode.SymbolKind.Object
+  ).map(_.asInstanceOf[Double].toInt)
 
   def register(context: vscode.ExtensionContext): Unit = {
     val provideCodeActions: js.Function4[
@@ -34,32 +46,17 @@ object scalaDocActions {
         }
         .toJSPromise
 
-    val provider = js.Dynamic
-      .literal(provideCodeActions = provideCodeActions)
-      .asInstanceOf[vscode.CodeActionProvider[vscode.CodeAction]]
-
     val registration = vscode.languages.registerCodeActionsProvider(
       selector = "scala",
-      provider = provider,
+      provider = js.Dynamic
+        .literal(provideCodeActions = provideCodeActions)
+        .asInstanceOf[vscode.CodeActionProvider[vscode.CodeAction]],
       metadata = vscode
         .CodeActionProviderMetadata()
         .setProvidedCodeActionKinds(js.Array(vscode.CodeActionKind.Refactor))
     )
     context.pushDisposable(registration)
   }
-
-  private val documentableKinds = Set(
-    vscode.SymbolKind.Method,
-    vscode.SymbolKind.Function,
-    vscode.SymbolKind.Constructor,
-    vscode.SymbolKind.Class,
-    vscode.SymbolKind.Interface,
-    vscode.SymbolKind.Struct,
-    vscode.SymbolKind.Enum,
-    vscode.SymbolKind.Module,
-    vscode.SymbolKind.Namespace,
-    vscode.SymbolKind.Object
-  ).map(_.asInstanceOf[Double].toInt)
 
   private def symbolAt(
       symbols: js.Array[vscode.DocumentSymbol],

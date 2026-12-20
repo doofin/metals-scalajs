@@ -30,18 +30,6 @@ object extensionMain {
 
     scalaDocActions.register(context)
 
-    // semantic syntax highlighting for TODO markers in Scala files
-    // SyntaxHighlighting.register(context)
-
-    vscode.workspace.rootPath.foreach { projectRoot =>
-      io.fileIO.createFile(projectRoot)
-      val cfg = io.config.loadConfig(projectRoot + "/.vscode/settings.json")
-      // showMessageAndLog(s"config loaded: $cfg")
-    }
-
-    // webview
-    // webview.showWebviewPanel()
-
     MetalsClient.start(context)
   }
 

@@ -46,7 +46,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - add support for commenting code. now i got "command 'extension.multiCommand.execute' not found"
 - add "sbt i" command to install vsix. 
 - add feature: go to matching braces
-- add code actions to generate brief docstrings(no parameters, returns) for methods and functions, objects, classes, etc. see see /home/tab73/work/pio-scala-ide/ for reference, utilize the document symbol information
+- add code actions to generate brief docstrings(no parameters, returns) for methods and functions, objects, classes, etc. utilize the document symbol information
 
 
 4th phase: 

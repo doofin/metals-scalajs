@@ -38,6 +38,18 @@ object metalsEnvironment {
       }
     }
 
+  /** resolves the Java runtime to use based on the configured home, environment variables, and
+    * required version.
+    *
+    * @param configuredHome
+    *   The Java home configured in the extension settings.
+    * @param requiredVersion
+    *   The required major version of Java.
+    * @param output
+    *   The VS Code output channel for logging.
+    * @return
+    *   The path of the Java executable.
+    */
   private def resolveJava(
       configuredHome: String,
       requiredVersion: Int,
