@@ -58,6 +58,7 @@
                     "Scala",
                     "scala"
                 ],
+                "configuration": "./language-configuration.json",
                 "extensions": [
                     ".scala"
                 ]
@@ -75,6 +76,13 @@
             {
                 "command": "metalsMvp.showProjectInfo",
                 "title": "Metals MVP: Show Project Info"
+            }
+        ],
+        "keybindings": [
+            {
+                "key": "ctrl+/",
+                "command": "editor.action.commentLine",
+                "when": "editorLangId == scala && editorTextFocus"
             }
         ],
         "debuggers": [

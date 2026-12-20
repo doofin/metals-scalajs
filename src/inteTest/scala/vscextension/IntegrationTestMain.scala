@@ -28,6 +28,7 @@ object IntegrationTestMain {
     codeFormatterTest.formatterSuite()
     codeLensTest.lensSuite1()
     workspaceStatusTest.workspaceStatusSuite()
+    scalaCommentTest.commentSuite()
 
     // integration tests for Munit. put your Munit test suites here
     Seq(

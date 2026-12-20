@@ -43,6 +43,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - think about formatting with scalafmt, check the original implementation.
 - move lsp client request commands to a separate file for better modularity
 - Status Bar: add a status bar item "mScala", when clicked, show a dialog with current sbt project name and their platform type(jvm,js,native,etc)
+- add support for commenting code. now i got "command 'extension.multiCommand.execute' not found"
 
 
 4th phase: 

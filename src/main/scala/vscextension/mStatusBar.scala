@@ -28,7 +28,7 @@ object mStatusBar {
             val options = MessageOptions()
             options.detail = message
             // options.modal = true
-            vscode.window.showInformationMessage("Scala project information", options, "Close")
+            vscode.window.showInformationMessage("Scala project info:", options, "Close")
           }
           message
         }.toJSPromise
