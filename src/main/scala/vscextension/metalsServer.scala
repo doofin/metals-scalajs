@@ -1,5 +1,11 @@
 package vscextension
 
+import scala.scalajs.js
+
+import typings.vscode.mod as vscode
+
+import com.ecofunctor.vsc.facade.vsLanguageClient
+
 object metalsServer {
   val RunSessionCommand = "metals-run-session-start"
   val DebugSessionCommand = "metals-debug-session-start"
@@ -9,4 +15,114 @@ object metalsServer {
   val BuildConnectCommand = "build-connect"
   val ListBuildTargetsCommand = "list-build-targets"
   val CompileCleanCommand = "compile-clean"
+
+  final case class HoverParams(
+      textDocument: TextDocumentIdentifier,
+      position: Position,
+      range: js.Any
+  )
+
+  @js.native
+  trait TextDocumentIdentifier extends js.Object {
+    val uri: String = js.native
+  }
+
+  @js.native
+  trait Position extends js.Object {
+    val line: Int = js.native
+    val character: Int = js.native
+  }
+
+  @js.native
+  trait HoverResponse extends js.Object {
+    val contents: js.Any = js.native
+    val range: js.Any = js.native
+  }
+
+  @js.native
+  trait BuildTargetIdentifier extends js.Object {
+    val uri: String = js.native
+  }
+
+  @js.native
+  trait DebugSessionParams extends js.Object {
+    val dataKind: String = js.native
+    val data: js.Any = js.native
+    val targets: js.Array[BuildTargetIdentifier] = js.native
+    val noDebug: Boolean = js.native
+  }
+
+  @js.native
+  trait CompileTargetResult extends js.Object {
+    val statusCode: Double = js.native
+  }
+
+  @js.native
+  trait DebugSession extends js.Object {
+    val uri: String = js.native
+    val name: String = js.native
+  }
+
+  final case class TypedRequest[Params, Result](
+      method: String,
+      encodeParams: Params => js.Any
+  ) {
+    def send(client: vsLanguageClient.LanguageClient, params: Params): js.Promise[Result] =
+      client.sendRequest[Result](method, encodeParams(params))
+
+    def send(
+        client: vsLanguageClient.LanguageClient,
+        params: Params,
+        token: vscode.CancellationToken
+    ): js.Promise[Result] =
+      client.sendRequest[Result](method, encodeParams(params), token)
+  }
+
+  final case class CommandRequest[Argument, Result](
+      command: String,
+      encodeArgument: Argument => js.Any
+  ) {
+    def send(client: vsLanguageClient.LanguageClient, argument: Argument): js.Promise[Result] =
+      client.sendRequest[Result](
+        "workspace/executeCommand",
+        js.Dynamic.literal(
+          command = command,
+          arguments = js.Array(encodeArgument(argument))
+        )
+      )
+  }
+
+  final case class CommandRequest0[Result](command: String) {
+    def send(client: vsLanguageClient.LanguageClient): js.Promise[Result] =
+      client.sendRequest[Result](
+        "workspace/executeCommand",
+        js.Dynamic.literal(command = command)
+      )
+  }
+
+  val HoverRequest = TypedRequest[HoverParams, HoverResponse](
+    "textDocument/hover",
+    params =>
+      js.Dynamic.literal(
+        textDocument = params.textDocument,
+        position = params.position,
+        range = params.range
+      )
+  )
+
+  val CompileTargetRequest =
+    CommandRequest[BuildTargetIdentifier, CompileTargetResult](
+      CompileTargetCommand,
+      _.asInstanceOf[js.Any]
+    )
+
+  val DebugAdapterStartRequest =
+    CommandRequest[DebugSessionParams, DebugSession](
+      DebugAdapterStartCommand,
+      _.asInstanceOf[js.Any]
+    )
+
+  val BuildImportRequest = CommandRequest0[js.Any](BuildImportCommand)
+  val BuildConnectRequest = CommandRequest0[js.Any](BuildConnectCommand)
+  val ListBuildTargetsRequest = CommandRequest0[js.Array[String]](ListBuildTargetsCommand)
 }

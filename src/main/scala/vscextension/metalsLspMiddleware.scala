@@ -68,18 +68,22 @@ object metalsLspMiddleware {
                   .asInstanceOf[js.Any]
               )
               .getOrElse(js.undefined.asInstanceOf[js.Any])
-          val params = js.Dynamic.literal(
-            textDocument = codeToProtocol.applyDynamic("asTextDocumentIdentifier")(document),
-            position = codeToProtocol.applyDynamic("asPosition")(position),
+          val params = metalsServer.HoverParams(
+            textDocument = codeToProtocol
+              .applyDynamic("asTextDocumentIdentifier")(document)
+              .asInstanceOf[metalsServer.TextDocumentIdentifier],
+            position = codeToProtocol
+              .applyDynamic("asPosition")(position)
+              .asInstanceOf[metalsServer.Position],
             range = activeRange
           )
-          client
-            .sendRequest[js.Any]("textDocument/hover", params, token)
+          metalsServer.HoverRequest
+            .send(client, params, token)
             .`then`[js.Any](
               result =>
                 client.protocol2CodeConverter
                   .asInstanceOf[js.Dynamic]
-                  .applyDynamic("asHover")(result)
+                  .applyDynamic("asHover")(result.asInstanceOf[js.Any])
                   .asInstanceOf[js.Any],
               (_: Any) => null.asInstanceOf[js.Any]
             )

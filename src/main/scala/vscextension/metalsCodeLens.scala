@@ -60,36 +60,27 @@ object metalsCodeLens {
       shallowCopy(params)
     codeLensParams.updateDynamic("noDebug")(noDebug)
 
-    def startDebugAdapter(): js.Promise[js.Dynamic] =
-      client.sendRequest[js.Dynamic](
-        "workspace/executeCommand",
-        js.Dynamic.literal(
-          command = metalsServer.DebugAdapterStartCommand,
-          arguments = js.Array(codeLensParams.asInstanceOf[js.Any])
-        )
-      )
+    val debugParams = codeLensParams.asInstanceOf[metalsServer.DebugSessionParams]
+    def startDebugAdapter(): js.Promise[metalsServer.DebugSession] =
+      metalsServer.DebugAdapterStartRequest.send(client, debugParams)
 
     val session =
       if (!noDebug)
         startDebugAdapter()
       else {
         val targets =
-          codeLensParams.selectDynamic("targets").asInstanceOf[js.Array[js.Dynamic]]
+          debugParams.targets
         val hasNoTargets = targets == null || js.isUndefined(targets) || targets.length == 0
 
         if (hasNoTargets) {
-          rejected[js.Dynamic](error("Metals test CodeLens did not include a build target."))
+          rejected[metalsServer.DebugSession](
+            error("Metals test CodeLens did not include a build target.")
+          )
         } else {
-          client
-            .sendRequest[js.Dynamic](
-              "workspace/executeCommand",
-              js.Dynamic.literal(
-                command = metalsServer.CompileTargetCommand,
-                arguments = js.Array(targets(0).asInstanceOf[js.Any])
-              )
-            )
-            .`then`[js.Dynamic] { result =>
-              val statusCode = result.selectDynamic("statusCode").asInstanceOf[Double].toInt
+          metalsServer.CompileTargetRequest
+            .send(client, targets(0))
+            .`then`[metalsServer.DebugSession] { result =>
+              val statusCode = result.statusCode.toInt
               if (statusCode == 1) startDebugAdapter()
               else {
                 val message =
@@ -99,7 +90,7 @@ object metalsCodeLens {
                   else s"Cannot run test CodeLens: unexpected compile status $statusCode."
                 output.appendLine(message)
                 vscode.window.showErrorMessage(message)
-                rejected[js.Dynamic](error(message))
+                rejected[metalsServer.DebugSession](error(message))
               }
             }
         }
@@ -109,14 +100,14 @@ object metalsCodeLens {
       if (debugSession == null || js.isUndefined(debugSession)) {
         rejected[Unit](error("Metals did not return a debug session for the CodeLens."))
       } else {
-        val uri = vscode.Uri.parse(debugSession.selectDynamic("uri").asInstanceOf[String])
+        val uri = vscode.Uri.parse(debugSession.uri)
         val authority = uri.authority.split(":")
         val port = authority.lastOption.flatMap(_.toIntOption)
         port match {
           case Some(debugPort) =>
             val configuration = js.Dynamic.literal(
               `type` = "scala",
-              name = debugSession.selectDynamic("name").asInstanceOf[String],
+              name = debugSession.name,
               noDebug = noDebug,
               request = "launch",
               debugServer = debugPort

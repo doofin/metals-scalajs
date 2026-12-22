@@ -83,26 +83,17 @@ object MetalsLanguageClient {
 
       val importBuildHandler: Any => Any = (_: Any) => {
         output.appendLine("Requesting Metals to import the build.")
-        client
-          .sendRequest[js.Any](
-            "workspace/executeCommand",
-            js.Dynamic.literal(command = BuildImportCommand)
-          )
+        BuildImportRequest
+          .send(client)
           .`then`[js.Any] { _ =>
             output.appendLine("Metals build import request completed.")
-            client.sendRequest[js.Any](
-              "workspace/executeCommand",
-              js.Dynamic.literal(command = BuildConnectCommand)
-            )
+            BuildConnectRequest.send(client)
           }
-          .`then`[js.Any] { _ =>
+          .`then`[js.Array[String]] { _ =>
             output.appendLine("Metals build connection request completed.")
-            client.sendRequest[js.Any](
-              "workspace/executeCommand",
-              js.Dynamic.literal(command = ListBuildTargetsCommand)
-            )
+            ListBuildTargetsRequest.send(client)
           }
-          .`then`[js.Any] { targets =>
+          .`then`[js.Array[String]] { targets =>
             output.appendLine("Metals build import completed.")
             targets
           }
