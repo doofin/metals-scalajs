@@ -53,7 +53,7 @@ object MetalsLanguageClient {
             parameterHintsCommand = "editor.action.triggerParameterHints"
           )
         ),
-        middleware = vscextension.metalsLspMiddleware.filterSymbolMiddleware(() => activeClient)
+        middleware = metalsLspMiddleware.mMiddleware(() => activeClient)
       )
 
     clientOptions

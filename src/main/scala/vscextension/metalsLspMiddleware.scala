@@ -48,7 +48,7 @@ object metalsLspMiddleware {
     filtered
   }
 
-  def hoverMiddle(getClient: () => Option[vsLanguageClient.LanguageClient]) = {
+  def hoverMiddle(langClient: Option[vsLanguageClient.LanguageClient]) = {
     val provideHoverF: js.Function4[
       vscode.TextDocument,
       vscode.Position,
@@ -56,7 +56,7 @@ object metalsLspMiddleware {
       js.Any,
       js.Any
     ] = (document, position, token, next) =>
-      getClient() match {
+      langClient match {
         case Some(client) =>
           val codeToProtocol = client.code2ProtocolConverter.asInstanceOf[js.Dynamic]
           val activeRange =
@@ -97,43 +97,35 @@ object metalsLspMiddleware {
     provideHoverF
   }
 
-  /** the middleware that filters document symbols based on the criteria defined in the `filter`
-    * method.
-    *
-    * @return
+  /** when a package definition is requested, this provides a fallback to browse package files.
     */
-  def filterSymbolMiddleware(
-      getClient: () => Option[vsLanguageClient.LanguageClient]
-  ): Middleware = {
-    val middleware = Middleware()
-    val hoverM = hoverMiddle(getClient)
-
-    middleware.asInstanceOf[js.Dynamic].updateDynamic("provideHover")(hoverM)
-
+  def getPkgDefinition() = {
     val definitionFallback: js.Function4[
       vscode.TextDocument,
       vscode.Position,
       vscode.CancellationToken,
-      js.Any,
+      js.Function3[vscode.TextDocument, vscode.Position, vscode.CancellationToken, js.Any],
       js.Any
-    ] = (document, position, token, next) => {
-      val nextDefinition = next.asInstanceOf[
-        js.Function3[vscode.TextDocument, vscode.Position, vscode.CancellationToken, js.Any]
-      ]
-      val original = nextDefinition(document, position, token)
+    ] = (document, position, token, nextF) => {
+      val original = nextF(document, position, token)
       Promise.resolve(original).`then`[js.Any] { result =>
+        // pass it if the result already contains a definition, else fall back to browsing package files
         val hasDefinition =
           result != null && !js.isUndefined(result) &&
             (!js.Dynamic.global.Array.isArray(result).asInstanceOf[Boolean] ||
               result.asInstanceOf[js.Array[js.Any]].length > 0)
-        if (hasDefinition) result
-        else browsePackageFiles.definitionFallback(document, position)
+        if (hasDefinition)
+          result
+        else {
+          vscode.window.showInformationMessage("no definition found, browsing package files...")
+          browsePackageFiles.definitionFallback(document, position)
+        }
       }
     }
-    middleware
-      .asInstanceOf[js.Dynamic]
-      .updateDynamic("provideDefinition")(definitionFallback)
+    definitionFallback
+  }
 
+  def docSymbolProvider() = {
     val filtered: documentSymbolProviderT = (document, token, next) => {
       // must be cast to js function. typings for next is wrong previously
       val nextF =
@@ -152,7 +144,33 @@ object metalsLspMiddleware {
         }
         .asInstanceOf[providerF]
     }
-    middleware.documentSymbolsSetup(filtered)
+    filtered
+  }
+
+  /** the middleware that filters document symbols and provides hover and definition handlingmethod.
+    *
+    * @param getClient
+    *   the active language client. this is needed since the middleware exists before the client is
+    *   fully initialized.
+    * @return
+    */
+  def mMiddleware(
+      getClient: () => Option[vsLanguageClient.LanguageClient]
+  ): Middleware = {
+    val middleware = Middleware()
+    val langClient = getClient()
+    val hoverM = hoverMiddle(langClient)
+
+    val pkgDefs = getPkgDefinition()
+
+    updateMiddleware(middleware, "provideHover", hoverM)
+    updateMiddleware(middleware, "provideDefinition", pkgDefs)
+
+    middleware.documentSymbolsSetup(docSymbolProvider())
+  }
+
+  def updateMiddleware(middleware: Middleware, field: String, value: js.Any): Unit = {
+    middleware.asInstanceOf[js.Dynamic].updateDynamic(field)(value)
   }
 
   /** the vscode.DocumentSymbol structure is a tree, where each symbol can have child symbols.
