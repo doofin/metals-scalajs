@@ -53,6 +53,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - provide go to definition for class files, JARs, decompiled content, and decorations(already implemented via LSP)
 - go to definition for package when package is a folder: can we list the files within the folder and allow navigation to them? 
 - go to definition for a package folder: if Metals has no definition for a package clause in a file located under that package folder, list sibling Scala files through the document URI's workspace filesystem and navigate to the selected file. This also supports decompiled sources under `.metals/readonly`.
+- add syntax highlighting on hover tooltip(show syntax highlighted scala code in the tooltip), similar to the original extension at src-res/metals-vscode
+- add code lens support for unit tests, similar to the original extension.
 - setup github release actions so that users can easily download it.
 
 ## new features

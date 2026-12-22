@@ -95,6 +95,43 @@ object metalsImportSuite {
 
         symbols.toJSPromise
       }
+
+      test("Metals returns syntax-highlightable hover content for a selection") { () =>
+        val hover =
+          thisExtension.get
+            .activate()
+            .toFuture
+            .flatMap(_ => vscode.workspace.openTextDocument(fixtureUri).toFuture)
+            .flatMap(vscode.window.showTextDocument(_).toFuture)
+            .flatMap { editor =>
+              val text = editor.document.getText()
+              val offset = text.lastIndexOf("greeting")
+              assert(offset >= 0, "Could not find the greeting reference in the fixture")
+              val start = editor.document.positionAt(offset)
+              val end = editor.document.positionAt(offset + "greeting".length)
+              editor.selection = new vscode.Selection(start, end)
+              vscode.commands
+                .executeCommand[js.Array[js.Dynamic]](
+                  "vscode.executeHoverProvider",
+                  editor.document.uri,
+                  start
+                )
+                .toFuture
+            }
+            .map { hovers =>
+              assert(hovers != null && hovers.length > 0, "Metals returned no hover content")
+              val contents = hovers(0).selectDynamic("contents")
+              val firstContent =
+                contents.asInstanceOf[js.Array[js.Dynamic]](0)
+              val markdown = firstContent.selectDynamic("value").asInstanceOf[String]
+              assert(
+                markdown.contains("```scala"),
+                s"Expected a Scala-fenced code block in hover content, got $markdown"
+              )
+            }
+
+        hover.toJSPromise
+      }
     }
 
 }

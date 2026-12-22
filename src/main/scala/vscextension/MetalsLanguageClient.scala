@@ -53,7 +53,7 @@ object MetalsLanguageClient {
             parameterHintsCommand = "editor.action.triggerParameterHints"
           )
         ),
-        middleware = vscextension.metalsLspMiddleware.filterSymbolMiddleware()
+        middleware = vscextension.metalsLspMiddleware.filterSymbolMiddleware(() => activeClient)
       )
 
     clientOptions
@@ -61,6 +61,9 @@ object MetalsLanguageClient {
       .updateDynamic("synchronize")(
         js.Dynamic.literal(configurationSection = "metals")
       )
+    clientOptions
+      .asInstanceOf[js.Dynamic]
+      .updateDynamic("markdown")(js.Dynamic.literal(isTrusted = true))
 
     val client =
       new vsLanguageClient.LanguageClient(

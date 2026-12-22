@@ -7,6 +7,7 @@ import typings.vscodeLanguageclient.libCommonClientMod.Middleware
 import vscode.SymbolKind
 
 import com.ecofunctor.vsc.lspMiddleware.*
+import com.ecofunctor.vsc.facade.vsLanguageClient
 
 /** Middleware that filters document symbols to include declarations supported by Scaladoc
   * generation.
@@ -47,13 +48,64 @@ object metalsLspMiddleware {
     filtered
   }
 
+  def hoverMiddle(getClient: () => Option[vsLanguageClient.LanguageClient]) = {
+    val provideHoverF: js.Function4[
+      vscode.TextDocument,
+      vscode.Position,
+      vscode.CancellationToken,
+      js.Any,
+      js.Any
+    ] = (document, position, token, next) =>
+      getClient() match {
+        case Some(client) =>
+          val codeToProtocol = client.code2ProtocolConverter.asInstanceOf[js.Dynamic]
+          val activeRange =
+            vscode.window.activeTextEditor.toOption
+              .filter(_.selection.contains(position))
+              .map(editor =>
+                codeToProtocol
+                  .applyDynamic("asRange")(editor.selection)
+                  .asInstanceOf[js.Any]
+              )
+              .getOrElse(js.undefined.asInstanceOf[js.Any])
+          val params = js.Dynamic.literal(
+            textDocument = codeToProtocol.applyDynamic("asTextDocumentIdentifier")(document),
+            position = codeToProtocol.applyDynamic("asPosition")(position),
+            range = activeRange
+          )
+          client
+            .sendRequest[js.Any]("textDocument/hover", params, token)
+            .`then`[js.Any](
+              result =>
+                client.protocol2CodeConverter
+                  .asInstanceOf[js.Dynamic]
+                  .applyDynamic("asHover")(result)
+                  .asInstanceOf[js.Any],
+              (_: Any) => null.asInstanceOf[js.Any]
+            )
+        case None =>
+          next
+            .asInstanceOf[
+              js.Function3[vscode.TextDocument, vscode.Position, vscode.CancellationToken, js.Any]
+            ](document, position, token)
+            .asInstanceOf[js.Any]
+      }
+    provideHoverF
+  }
+
   /** the middleware that filters document symbols based on the criteria defined in the `filter`
     * method.
     *
     * @return
     */
-  def filterSymbolMiddleware(): Middleware = {
+  def filterSymbolMiddleware(
+      getClient: () => Option[vsLanguageClient.LanguageClient]
+  ): Middleware = {
     val middleware = Middleware()
+    val hoverM = hoverMiddle(getClient)
+
+    middleware.asInstanceOf[js.Dynamic].updateDynamic("provideHover")(hoverM)
+
     val definitionFallback: js.Function4[
       vscode.TextDocument,
       vscode.Position,
