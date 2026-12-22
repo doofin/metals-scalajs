@@ -41,7 +41,7 @@ object workspaceStatusTest {
                   projectInfo.currentProjectInfo(output).map { message =>
                     assert(commands.contains(projectInfo.ShowProjectInfoCommand))
                     assert(
-                      message.contains("Project: metals-mvp"),
+                      message.contains("Scala Projects: metals-mvp"),
                       s"Unexpected project info message: $message"
                     )
                     assert(

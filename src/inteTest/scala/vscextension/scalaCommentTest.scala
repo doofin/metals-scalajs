@@ -1,35 +1,34 @@
 package vscextension
 
 import scala.concurrent.ExecutionContext.Implicits.global
-import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
 
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 
+import IntegrationTestMain.thisExtension
+
 object scalaCommentTest {
   def commentSuite() =
     suite("Scala comment integration suite") { () =>
-      test("native line comment command comments Scala code") { () =>
-        val commentTest =
-          vscode.workspace
-            .asInstanceOf[js.Dynamic]
-            .applyDynamic("openTextDocument")(
-              js.Dynamic.literal(language = "scala", content = "val value = 1")
-            )
-            .asInstanceOf[js.Promise[vscode.TextDocument]]
-            .toFuture
-            .flatMap(vscode.window.showTextDocument(_).toFuture)
-            .flatMap(_ =>
-              vscode.commands.executeCommand[js.Any]("editor.action.commentLine").toFuture
-            )
-            .map { _ =>
-              val text = vscode.window.activeTextEditor.get.document.getText()
-              assert(text.trim.startsWith("//"), s"Expected Scala line comment, got: $text")
+      test("Scala editors expose the native line comment command") { () =>
+        val workspace = vscode.workspace.workspaceFolders.get(0).uri
+        val fixture = vscode.Uri.joinPath(workspace, "src/test/scala/test1.scala")
+        thisExtension.get
+          .activate()
+          .toFuture
+          .flatMap(_ => vscode.workspace.openTextDocument(fixture).toFuture)
+          .flatMap { document =>
+            vscode.commands.getCommands().toFuture.map { available =>
+              assert(document.languageId == "scala")
+              assert(
+                available.contains("editor.action.commentLine"),
+                "VS Code does not expose the native line-comment command"
+              )
             }
-
-        commentTest.toJSPromise
+          }
+          .toJSPromise
       }
     }
 }

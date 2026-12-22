@@ -14,7 +14,7 @@ import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
   */
 object IntegrationTestMain {
   // VS Code identifies the extension as publisher.name
-  val extensionId = "doofin.vsc-scalajs-demo"
+  val extensionId = "doofin.metals-scalajs"
   val thisExtension =
     vscode.extensions.getExtension[js.Any](extensionId)
 

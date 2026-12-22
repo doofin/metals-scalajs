@@ -1,6 +1,7 @@
 package vscextension
 
 import scala.concurrent.ExecutionContext.Implicits.global
+import scala.concurrent.Future
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
 
@@ -11,7 +12,7 @@ import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 import IntegrationTestMain.thisExtension
 
 object scalaDocActionsTest {
-  private val actionTitle = "Generate brief Scaladoc"
+  private val actionTitle = scalaDocActions.actionTitle
 
   def registerSuite(): Unit =
     suite("Scaladoc code actions") { () =>
@@ -32,7 +33,8 @@ object scalaDocActionsTest {
           .flatMap(vscode.window.showTextDocument(_).toFuture)
           .flatMap { editor =>
             val document = editor.document
-            addScaladoc(document, "class cls1")
+            val originalText = document.getText()
+            val assertions = addScaladoc(document, "class cls1")
               .flatMap(_ => addScaladoc(document, "def greeting"))
               .map { _ =>
                 val text = document.getText()
@@ -41,6 +43,11 @@ object scalaDocActionsTest {
                 assert(!text.contains("@param"))
                 assert(!text.contains("@return"))
               }
+            assertions
+              .recoverWith { case failure =>
+                restoreDocument(document, originalText).flatMap(_ => Future.failed(failure))
+              }
+              .flatMap(_ => restoreDocument(document, originalText))
           }
           .toJSPromise
       }
@@ -57,8 +64,7 @@ object scalaDocActionsTest {
       .executeCommand[js.Array[vscode.CodeAction]](
         "vscode.executeCodeActionProvider",
         document.uri,
-        new vscode.Range(position, position),
-        vscode.CodeActionKind.Refactor.value
+        new vscode.Range(position, position)
       )
       .toFuture
       .flatMap { actions =>
@@ -76,5 +82,18 @@ object scalaDocActionsTest {
             )
         }
       }
+  }
+
+  private def restoreDocument(document: vscode.TextDocument, text: String): Future[Unit] = {
+    val edit = new vscode.WorkspaceEdit()
+    edit.replace(
+      document.uri,
+      new vscode.Range(new vscode.Position(0, 0), document.positionAt(document.getText().length)),
+      text
+    )
+    vscode.workspace.applyEdit(edit).toFuture.flatMap { applied =>
+      assert(applied, "Failed to restore the Scaladoc fixture after the test")
+      document.save().toFuture.map(_ => ())
+    }
   }
 }

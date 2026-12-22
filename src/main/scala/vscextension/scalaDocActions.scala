@@ -9,8 +9,9 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 object scalaDocActions {
-  private val actionTitle = "Add Scaladoc"
-  private val documentableKinds = Set(
+  // code action title/name
+  val actionTitle = "Add Scaladoc"
+  val documentableKinds = Set(
     vscode.SymbolKind.Method,
     vscode.SymbolKind.Function,
     vscode.SymbolKind.Constructor,
@@ -30,7 +31,7 @@ object scalaDocActions {
       vscode.CodeActionContext,
       vscode.CancellationToken,
       js.Promise[js.Array[vscode.CodeAction]]
-    ] = (document, range, _, _) =>
+    ] = (document, range, _, _) => {
       vscode.commands
         .executeCommand[js.Array[vscode.DocumentSymbol]](
           "vscode.executeDocumentSymbolProvider",
@@ -45,6 +46,7 @@ object scalaDocActions {
           }
         }
         .toJSPromise
+    }
 
     val registration = vscode.languages.registerCodeActionsProvider(
       selector = "scala",
