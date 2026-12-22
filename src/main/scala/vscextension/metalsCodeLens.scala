@@ -8,10 +8,9 @@ import com.ecofunctor.vsc.facade.vsLanguageClient
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
-import metalsServerCmds.*
+import metalsServer.*
 
-object MetalsCodeLens {
-
+object metalsCodeLens {
 
   def initializationOptions(compilerOptions: js.Dynamic): js.Dynamic =
     js.Dynamic.literal(
@@ -21,6 +20,8 @@ object MetalsCodeLens {
       testExplorerProvider = false
     )
 
+  /** registers the CodeLens for main and test
+    */
   def register(
       context: vscode.ExtensionContext,
       client: vsLanguageClient.LanguageClient,
@@ -28,47 +29,62 @@ object MetalsCodeLens {
   ): Unit = {
     val runCodeLensHandler: Any => Any =
       params => startCodeLensSession(client, output, params.asInstanceOf[js.Any], noDebug = true)
-    val debugCodeLensHandler: Any => Any =
-      params => startCodeLensSession(client, output, params.asInstanceOf[js.Any], noDebug = false)
-    val runCodeLens = vscode.commands.registerCommand(RunSessionCommand, runCodeLensHandler)
-    val debugCodeLens = vscode.commands.registerCommand(DebugSessionCommand, debugCodeLensHandler)
+    // val debugCodeLensHandler: Any => Any =
+    //   params => startCodeLensSession(client, output, params.asInstanceOf[js.Any], noDebug = false)
+
+    val runCodeLens =
+      vscode.commands.registerCommand(metalsServer.RunSessionCommand, runCodeLensHandler)
+    // val debugCodeLens = vscode.commands.registerCommand(DebugSessionCommand, debugCodeLensHandler)
+
     context.pushDisposable(runCodeLens.asInstanceOf[vscode.Disposable])
-    context.pushDisposable(debugCodeLens.asInstanceOf[vscode.Disposable])
+    // context.pushDisposable(debugCodeLens.asInstanceOf[vscode.Disposable])
   }
 
-  private def startCodeLensSession(
+  /** calls JavaScript's Object.assign({}, params) to copy all properties from params into the new
+    * object without mutating params
+    */
+  def shallowCopy(source: js.Any): js.Dynamic =
+    js.Dynamic.global.Object
+      .applyDynamic("assign")(js.Dynamic.literal(), source)
+      .asInstanceOf[js.Dynamic]
+
+  /** starts a CodeLens session for running or debugging
+    */
+  def startCodeLensSession(
       client: vsLanguageClient.LanguageClient,
       output: vscode.OutputChannel,
       params: js.Any,
       noDebug: Boolean
   ): js.Promise[Unit] = {
-    val codeLensParams = js.Dynamic.global.Object
-      .applyDynamic("assign")(js.Dynamic.literal(), params)
-      .asInstanceOf[js.Dynamic]
+    val codeLensParams =
+      shallowCopy(params)
     codeLensParams.updateDynamic("noDebug")(noDebug)
 
     def startDebugAdapter(): js.Promise[js.Dynamic] =
       client.sendRequest[js.Dynamic](
         "workspace/executeCommand",
         js.Dynamic.literal(
-          command = DebugAdapterStartCommand,
+          command = metalsServer.DebugAdapterStartCommand,
           arguments = js.Array(codeLensParams.asInstanceOf[js.Any])
         )
       )
 
     val session =
-      if (!noDebug) startDebugAdapter()
+      if (!noDebug)
+        startDebugAdapter()
       else {
         val targets =
           codeLensParams.selectDynamic("targets").asInstanceOf[js.Array[js.Dynamic]]
-        if (targets == null || js.isUndefined(targets) || targets.length == 0) {
+        val hasNoTargets = targets == null || js.isUndefined(targets) || targets.length == 0
+
+        if (hasNoTargets) {
           rejected[js.Dynamic](error("Metals test CodeLens did not include a build target."))
         } else {
           client
             .sendRequest[js.Dynamic](
               "workspace/executeCommand",
               js.Dynamic.literal(
-                command = CompileTargetCommand,
+                command = metalsServer.CompileTargetCommand,
                 arguments = js.Array(targets(0).asInstanceOf[js.Any])
               )
             )

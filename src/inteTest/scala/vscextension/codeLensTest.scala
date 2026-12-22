@@ -9,7 +9,7 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 import com.ecofunctor.vsc.inteTestUtils.*
 import com.ecofunctor.vsc.inteTestUtils.MochaTest.*
 import IntegrationTestMain.thisExtension
-import metalsServerCmds.*
+import metalsServer.*
 
 object codeLensTest {
   private val workspaceUri = {

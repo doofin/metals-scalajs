@@ -8,7 +8,7 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vsLanguageClient
 import com.ecofunctor.vsc.facade.vscodeUtils.pushDisposable
 
-import metalsServerCmds.*
+import metalsServer.*
 
 object MetalsLanguageClient {
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
@@ -46,7 +46,7 @@ object MetalsLanguageClient {
       .LanguageClientOptions(
         documentSelector = documentSelector,
         outputChannel = output,
-        initializationOptions = MetalsCodeLens.initializationOptions(
+        initializationOptions = metalsCodeLens.initializationOptions(
           js.Dynamic.literal(
             completionCommand = "editor.action.triggerSuggest",
             overrideDefFormat = "unicode",
@@ -76,7 +76,9 @@ object MetalsLanguageClient {
     output.appendLine(s"Launching Metals $serverVersion.")
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
-      MetalsCodeLens.register(context, client, output)
+
+      // register the Metals CodeLens for main and test
+      metalsCodeLens.register(context, client, output)
       mStatusBar.register(context, output)
 
       val importBuildHandler: Any => Any = (_: Any) => {

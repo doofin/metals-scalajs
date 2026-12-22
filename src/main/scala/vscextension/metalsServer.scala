@@ -1,6 +1,6 @@
 package vscextension
 
-object metalsServerCmds {
+object metalsServer {
   val RunSessionCommand = "metals-run-session-start"
   val DebugSessionCommand = "metals-debug-session-start"
   val CompileTargetCommand = "compile-target"
