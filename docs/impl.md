@@ -50,6 +50,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 
 
 4th phase: 
+- provide go to definition for class files, JARs, decompiled content, and decorations(already implemented via LSP)
+- go to definition for package when package is a folder: can we list the files within the folder and allow navigation to them? investigate it , don't code yet.
 - setup github release actions so that users can easily download it.
 
 ## new features

@@ -10,6 +10,7 @@ export default defineConfig({
   launchArgs: [
     '--disable-telemetry',
     '--disable-gpu',
+    '--hidden-window', // Keeps the test instance hidden or minimized off-screen
     '--disable-extensions' // Disables other installed extensions that trigger background telemetry/auth checks
   ],
   mocha: {

@@ -38,7 +38,8 @@ object projectInfo {
             case None if targets.size == 1 => Future.successful(targets.headOption)
             case None if targets.isEmpty   =>
               Future.failed(new RuntimeException("No imported sbt/Bloop build targets were found."))
-            case None => chooseTarget(targets)
+            case None =>
+              Future.failed(new RuntimeException("multiple build targets found"))
           }
 
         selection.map {
@@ -55,26 +56,6 @@ object projectInfo {
         vscode.window.showErrorMessage(message)
         throw failure
       }
-
-  private def chooseTarget(targets: Seq[BuildTarget]): Future[Option[BuildTarget]] = {
-    val items = targets.zipWithIndex.map { case (target, index) =>
-      js.Dynamic.literal(
-        label = target.name,
-        description = target.platform,
-        targetIndex = index
-      )
-    }.toJSArray
-    val selected =
-      vscode.window
-        .asInstanceOf[js.Dynamic]
-        .applyDynamic("showQuickPick")(items)
-        .asInstanceOf[js.Promise[js.Dynamic]]
-
-    selected.toFuture.map { item =>
-      if (item == null || js.isUndefined(item)) None
-      else targets.lift(item.selectDynamic("targetIndex").asInstanceOf[Int])
-    }
-  }
 
   private def readTargets(): Future[Seq[BuildTarget]] = {
     val folders = vscode.workspace.workspaceFolders.toOption.toSeq.flatten
