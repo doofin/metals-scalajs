@@ -76,6 +76,11 @@
             {
                 "command": "metalsMvp.showProjectInfo",
                 "title": "Metals MVP: Show Project Info"
+            },
+            {
+                "command": "metalsMvp.browsePackageFiles",
+                "title": "Metals MVP: Browse Package Files",
+                "enablement": "editorLangId == scala"
             }
         ],
         "keybindings": [

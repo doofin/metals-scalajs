@@ -18,6 +18,7 @@ object extensionMain {
 
     // register all commands
     commands.registerAllCommands(context)
+    browsePackageFiles.register(context)
 
     // show the current language of the document
     // documentProps.showProps

@@ -54,6 +54,30 @@ object metalsLspMiddleware {
     */
   def filterSymbolMiddleware(): Middleware = {
     val middleware = Middleware()
+    val definitionFallback: js.Function4[
+      vscode.TextDocument,
+      vscode.Position,
+      vscode.CancellationToken,
+      js.Any,
+      js.Any
+    ] = (document, position, token, next) => {
+      val nextDefinition = next.asInstanceOf[
+        js.Function3[vscode.TextDocument, vscode.Position, vscode.CancellationToken, js.Any]
+      ]
+      val original = nextDefinition(document, position, token)
+      Promise.resolve(original).`then`[js.Any] { result =>
+        val hasDefinition =
+          result != null && !js.isUndefined(result) &&
+            (!js.Dynamic.global.Array.isArray(result).asInstanceOf[Boolean] ||
+              result.asInstanceOf[js.Array[js.Any]].length > 0)
+        if (hasDefinition) result
+        else browsePackageFiles.definitionFallback(document, position)
+      }
+    }
+    middleware
+      .asInstanceOf[js.Dynamic]
+      .updateDynamic("provideDefinition")(definitionFallback)
+
     val filtered: documentSymbolProviderT = (document, token, next) => {
       // must be cast to js function. typings for next is wrong previously
       val nextF =
