@@ -13,6 +13,26 @@ import com.ecofunctor.vsc.facade.vsLanguageClient
   * generation.
   */
 object metalsLspMiddleware {
+
+  /** the middleware that filters document symbols and provides hover and definition handlingmethod.
+    *
+    * @param getClient
+    *   the active language client. this is needed since the middleware exists before the client is
+    *   fully initialized.
+    * @return
+    */
+  def mMiddleware(
+      getClient: () => Option[vsLanguageClient.LanguageClient]
+  ): Middleware = {
+    val middleware = Middleware()
+    val langClient = getClient()
+
+    updateMiddleware(middleware, "provideHover", hoverMiddle(langClient))
+    updateMiddleware(middleware, "provideDefinition", getPkgDefinition())
+
+    middleware.documentSymbolsSetup(docSymbolProvider())
+  }
+
   def filter(symbol: vscode.DocumentSymbol): Boolean = {
     val kind = symbol.kind
     kind == SymbolKind.Method || kind == SymbolKind.Function ||
@@ -48,6 +68,8 @@ object metalsLspMiddleware {
     filtered
   }
 
+  /** Provides the hover middleware function that handles hover requests.
+    */
   def hoverMiddle(langClient: Option[vsLanguageClient.LanguageClient]) = {
     val provideHoverF: js.Function4[
       vscode.TextDocument,
@@ -145,28 +167,6 @@ object metalsLspMiddleware {
         .asInstanceOf[providerF]
     }
     filtered
-  }
-
-  /** the middleware that filters document symbols and provides hover and definition handlingmethod.
-    *
-    * @param getClient
-    *   the active language client. this is needed since the middleware exists before the client is
-    *   fully initialized.
-    * @return
-    */
-  def mMiddleware(
-      getClient: () => Option[vsLanguageClient.LanguageClient]
-  ): Middleware = {
-    val middleware = Middleware()
-    val langClient = getClient()
-    val hoverM = hoverMiddle(langClient)
-
-    val pkgDefs = getPkgDefinition()
-
-    updateMiddleware(middleware, "provideHover", hoverM)
-    updateMiddleware(middleware, "provideDefinition", pkgDefs)
-
-    middleware.documentSymbolsSetup(docSymbolProvider())
   }
 
   def updateMiddleware(middleware: Middleware, field: String, value: js.Any): Unit = {

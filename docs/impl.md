@@ -55,7 +55,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - go to definition for a package folder: if Metals has no definition for a package clause in a file located under that package folder, list sibling Scala files through the document URI's workspace filesystem and navigate to the selected file. This also supports decompiled sources under `.metals/readonly`.
 - add syntax highlighting on hover tooltip(show syntax highlighted scala code in the tooltip), similar to the original extension at src-res/metals-vscode
 - add code lens support for unit tests, similar to the original extension.
-- when code lens is unavailable, 
+- when code lens is unavailable, show a message 
+- [x] Ensure Scala syntax grammar is installed so modifiers such as `private` and `final` are highlighted in the editor and hover tooltip.
 - investigate if we can use better type information for lsp request like client.sendRequest. refer to src-res/metals for server side code. don't code yet.
 - setup github release actions so that users can easily download it.
 

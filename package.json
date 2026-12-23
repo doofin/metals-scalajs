@@ -24,6 +24,9 @@
     "engines": {
         "vscode": "^1.84.0"
     },
+    "extensionDependencies": [
+        "scala-lang.scala"
+    ],
     "dependencies": {
         "node-fetch": "2.6.0",
         "vscode-languageclient": "9.0.1",

@@ -16,6 +16,7 @@ object metalsServer {
   val ListBuildTargetsCommand = "list-build-targets"
   val CompileCleanCommand = "compile-clean"
 
+  // below types should match the server side
   final case class HoverParams(
       textDocument: TextDocumentIdentifier,
       position: Position,

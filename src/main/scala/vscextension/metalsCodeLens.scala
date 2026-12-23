@@ -27,13 +27,13 @@ object metalsCodeLens {
       client: vsLanguageClient.LanguageClient,
       output: vscode.OutputChannel
   ): Unit = {
-    val runCodeLensHandler: Any => Any =
-      params => startCodeLensSession(client, output, params.asInstanceOf[js.Any], noDebug = true)
+    val runCodeLensF: Any => Any =
+      params => reqCodeLens(client, output, params.asInstanceOf[js.Any], noDebug = true)
     // val debugCodeLensHandler: Any => Any =
     //   params => startCodeLensSession(client, output, params.asInstanceOf[js.Any], noDebug = false)
 
     val runCodeLens =
-      vscode.commands.registerCommand(metalsServer.RunSessionCommand, runCodeLensHandler)
+      vscode.commands.registerCommand(metalsServer.RunSessionCommand, runCodeLensF)
     // val debugCodeLens = vscode.commands.registerCommand(DebugSessionCommand, debugCodeLensHandler)
 
     context.pushDisposable(runCodeLens.asInstanceOf[vscode.Disposable])
@@ -50,7 +50,7 @@ object metalsCodeLens {
 
   /** starts a CodeLens session for running or debugging
     */
-  def startCodeLensSession(
+  def reqCodeLens(
       client: vsLanguageClient.LanguageClient,
       output: vscode.OutputChannel,
       params: js.Any,
