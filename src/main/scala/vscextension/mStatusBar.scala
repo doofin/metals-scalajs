@@ -16,11 +16,11 @@ object mStatusBar {
     val item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100)
     item.text = "mScala"
     item.tooltip = "Show the current sbt project and platform"
-    item.command = ShowProjectInfoCommand
+    item.command = metalsCmds.ShowProjectInfoCommand
     item.show()
 
     val command = vscode.commands.registerCommand(
-      ShowProjectInfoCommand,
+      metalsCmds.ShowProjectInfoCommand,
       { _ =>
         currentProjectInfo(output).map { message =>
           vscode.window.showInformationMessage(message)

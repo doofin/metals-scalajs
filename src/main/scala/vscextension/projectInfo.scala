@@ -15,7 +15,6 @@ import jsUtils.*
   * bar.
   */
 object projectInfo {
-  val ShowProjectInfoCommand = "metalsMvp.showProjectInfo"
 
   private case class BuildTarget(name: String, platform: String, sources: Seq[String])
 

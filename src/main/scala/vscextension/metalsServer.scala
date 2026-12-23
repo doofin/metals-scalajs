@@ -7,6 +7,7 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vsLanguageClient
 
 object metalsServer {
+  // Commands supported by the Metals server, not VS Code commands
   val RunSessionCommand = "metals-run-session-start"
   val DebugSessionCommand = "metals-debug-session-start"
   val CompileTargetCommand = "compile-target"

@@ -99,8 +99,8 @@ object MetalsLanguageClient {
           }
       }
       val importBuild =
-        vscode.commands.registerCommand("metalsMvp.importBuild", importBuildHandler)
-      context.pushDisposable(importBuild.asInstanceOf[vscode.Disposable])
+        vscode.commands.registerCommand(metalsCmds.ImportBuild, importBuildHandler)
+      context.pushDisposable(importBuild)
       ()
     }
   }

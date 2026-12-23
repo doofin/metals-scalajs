@@ -73,15 +73,15 @@
                 "title": "Hello World"
             },
             {
-                "command": "metalsMvp.importBuild",
+                "command": "metalsScala.importBuild",
                 "title": "Metals scala: Import Build"
             },
             {
-                "command": "metalsMvp.showProjectInfo",
+                "command": "metalsScala.showProjectInfo",
                 "title": "Metals scala: Show Project Info"
             },
             {
-                "command": "metalsMvp.browsePackageFiles",
+                "command": "metalsScala.browsePackageFiles",
                 "title": "Metals scala: Browse Package Files",
                 "enablement": "editorLangId == scala"
             }

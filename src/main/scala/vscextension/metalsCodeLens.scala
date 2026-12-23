@@ -37,7 +37,7 @@ object metalsCodeLens {
     val runCodeLens =
       vscode.commands.registerCommand(metalsServer.RunSessionCommand, runCodeLensF)
 
-    context.pushDisposable(runCodeLens.asInstanceOf[vscode.Disposable])
+    context.pushDisposable(runCodeLens)
   }
 
   /** js copy all properties from params into the new object without mutating params
