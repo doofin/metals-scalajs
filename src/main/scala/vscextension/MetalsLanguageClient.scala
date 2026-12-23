@@ -101,6 +101,16 @@ object MetalsLanguageClient {
       val importBuild =
         vscode.commands.registerCommand(metalsCmds.ImportBuild, importBuildHandler)
       context.pushDisposable(importBuild)
+
+      val newScalaFileHandler: Any => Any = directory =>
+        metalsServer.NewScalaFileRequest.send(
+          client,
+          if (directory == null || js.isUndefined(directory.asInstanceOf[js.Any])) None
+          else Some(directory.asInstanceOf[vscode.Uri].toString)
+        )
+      val newScalaFile =
+        vscode.commands.registerCommand(metalsServer.CreateNewScalaFileCommand, newScalaFileHandler)
+      context.pushDisposable(newScalaFile)
       ()
     }
   }

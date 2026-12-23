@@ -58,6 +58,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - when code lens is unavailable, show a message 
 - [x] Ensure Scala syntax grammar is installed so modifiers such as `private` and `final` are highlighted in the editor and hover tooltip.
 - investigate if we can use better type information for lsp request like client.sendRequest. refer to src-res/metals for server side code. don't code yet.
+- [x] Add a New Scala File command to Explorer folder context menus, using Metals' `new-scala-file` request.
+
+5th phase:
 - setup github release actions so that users can easily download it.
 
 ## new features

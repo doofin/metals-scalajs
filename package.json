@@ -84,6 +84,10 @@
                 "command": "metalsScala.browsePackageFiles",
                 "title": "Metals scala: Browse Package Files",
                 "enablement": "editorLangId == scala"
+            },
+            {
+                "command": "metalsScala.newScalaFile",
+                "title": "Metals scala: New Scala File..."
             }
         ],
         "keybindings": [
@@ -133,6 +137,13 @@
                 {
                     "command": "extension.helloWorld",
                     "group": "1_modification"
+                }
+            ],
+            "explorer/context": [
+                {
+                    "command": "metalsScala.newScalaFile",
+                    "when": "explorerResourceIsFolder",
+                    "group": "navigation@1"
                 }
             ]
         }
