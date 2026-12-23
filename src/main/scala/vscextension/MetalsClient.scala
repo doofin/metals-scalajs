@@ -12,7 +12,7 @@ object MetalsClient {
   def start(context: vscode.ExtensionContext): js.Promise[Unit] = {
     val output = vscode.window.createOutputChannel("Metals")
     context.pushDisposable(output.asInstanceOf[vscode.Disposable])
-    output.appendLine("Starting Metals Scala.js MVP.")
+    output.appendLine("Starting Metals Scala.js .")
     codeFormatter.initialize(output)
 
     val configuration = vscode.workspace.getConfiguration("metals")

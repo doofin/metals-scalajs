@@ -17,6 +17,65 @@ object metalsServer {
   val CompileCleanCommand = "compile-clean"
 
   // below types should match the server side
+
+  @js.native
+  trait initializationOptions extends js.Object {
+    val compilerOptions: compilerOptions = js.native
+    val debuggingProvider: Boolean = js.native
+    val runProvider: Boolean = js.native
+    val testExplorerProvider: Boolean = js.native
+  }
+
+  /** metals initialization options
+    *
+    * @param compilerOptions
+    *   the compiler options for Metals
+    * @param debuggingProvider
+    *   enables server-side code lens provider
+    * @param runProvider
+    *   whether run is enabled
+    * @param testExplorerProvider
+    *   Test Explorer is separate from the run/test CodeLens provider.
+    */
+  object initializationOptions {
+    def apply(
+        compilerOptions: compilerOptions,
+        debuggingProvider: Boolean,
+        runProvider: Boolean,
+        testExplorerProvider: Boolean
+    ): initializationOptions =
+      js.Dynamic
+        .literal(
+          compilerOptions = compilerOptions,
+          debuggingProvider = debuggingProvider,
+          runProvider = runProvider,
+          testExplorerProvider = testExplorerProvider
+        )
+        .asInstanceOf[initializationOptions]
+  }
+
+  @js.native
+  trait compilerOptions extends js.Object {
+    val completionCommand: String = js.native
+    val overrideDefFormat: String = js.native
+    val parameterHintsCommand: String = js.native
+  }
+
+  object compilerOptions {
+    def apply(
+        completionCommand: String,
+        overrideDefFormat: String,
+        parameterHintsCommand: String
+    ): compilerOptions =
+      js.Dynamic
+        .literal(
+          completionCommand = completionCommand,
+          overrideDefFormat = overrideDefFormat,
+          parameterHintsCommand = parameterHintsCommand
+        )
+        .asInstanceOf[compilerOptions]
+  }
+
   final case class HoverParams(
       textDocument: TextDocumentIdentifier,
       position: Position,

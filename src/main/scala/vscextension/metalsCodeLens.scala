@@ -10,17 +10,19 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 import jsUtils.*
 import metalsServer.*
 
+/** Metals generates run/test CodeLens items over LSP; this enables that server-side provider.
+  */
 object metalsCodeLens {
 
-  def initializationOptions(compilerOptions: js.Dynamic): js.Dynamic =
-    js.Dynamic.literal(
+  def genInitOptions(compilerOptions: compilerOptions) =
+    initializationOptions(
       compilerOptions = compilerOptions,
       debuggingProvider = true,
       runProvider = true,
       testExplorerProvider = false
     )
 
-  /** registers the CodeLens for main and test
+  /** Registers the client-side command invoked by CodeLens items provided by Metals over LSP.
     */
   def register(
       context: vscode.ExtensionContext,
@@ -34,14 +36,11 @@ object metalsCodeLens {
 
     val runCodeLens =
       vscode.commands.registerCommand(metalsServer.RunSessionCommand, runCodeLensF)
-    // val debugCodeLens = vscode.commands.registerCommand(DebugSessionCommand, debugCodeLensHandler)
 
     context.pushDisposable(runCodeLens.asInstanceOf[vscode.Disposable])
-    // context.pushDisposable(debugCodeLens.asInstanceOf[vscode.Disposable])
   }
 
-  /** calls JavaScript's Object.assign({}, params) to copy all properties from params into the new
-    * object without mutating params
+  /** js copy all properties from params into the new object without mutating params
     */
   def shallowCopy(source: js.Any): js.Dynamic =
     js.Dynamic.global.Object
@@ -61,13 +60,13 @@ object metalsCodeLens {
     codeLensParams.updateDynamic("noDebug")(noDebug)
 
     val debugParams = codeLensParams.asInstanceOf[metalsServer.DebugSessionParams]
-    def startDebugAdapter(): js.Promise[metalsServer.DebugSession] =
-      metalsServer.DebugAdapterStartRequest.send(client, debugParams)
 
+    /* if noDebug is false, start the debug adapter directly */
     val session =
       if (!noDebug)
-        startDebugAdapter()
+        metalsServer.DebugAdapterStartRequest.send(client, debugParams)
       else {
+        // else, compile the target first before starting the debug adapter
         val targets =
           debugParams.targets
         val hasNoTargets = targets == null || js.isUndefined(targets) || targets.length == 0
@@ -80,26 +79,28 @@ object metalsCodeLens {
           metalsServer.CompileTargetRequest
             .send(client, targets(0))
             .`then`[metalsServer.DebugSession] { result =>
-              val statusCode = result.statusCode.toInt
-              if (statusCode == 1) startDebugAdapter()
-              else {
-                val message =
-                  if (statusCode == 2) "Cannot run test CodeLens because compilation failed."
-                  else if (statusCode == 3)
-                    "Cannot run test CodeLens because compilation was cancelled."
-                  else s"Cannot run test CodeLens: unexpected compile status $statusCode."
-                output.appendLine(message)
-                vscode.window.showErrorMessage(message)
-                rejected[metalsServer.DebugSession](error(message))
+              result.statusCode.toInt match {
+                case 1 =>
+                  metalsServer.DebugAdapterStartRequest.send(
+                    client,
+                    debugParams
+                  )
+                case x =>
+                  val message = s"test CodeLens: err status $x."
+                  output.appendLine(message)
+                  vscode.window.showErrorMessage(message)
+                  rejected[metalsServer.DebugSession](error(message))
               }
+
             }
         }
       }
 
     session.`then`[Unit] { debugSession =>
       if (debugSession == null || js.isUndefined(debugSession)) {
-        rejected[Unit](error("Metals did not return a debug session for the CodeLens."))
+        rejected[Unit](error("no debug session from server."))
       } else {
+        // successfully get a debug session
         val uri = vscode.Uri.parse(debugSession.uri)
         val authority = uri.authority.split(":")
         val port = authority.lastOption.flatMap(_.toIntOption)

@@ -46,8 +46,8 @@ object MetalsLanguageClient {
       .LanguageClientOptions(
         documentSelector = documentSelector,
         outputChannel = output,
-        initializationOptions = metalsCodeLens.initializationOptions(
-          js.Dynamic.literal(
+        initializationOptions = metalsCodeLens.genInitOptions(
+          metalsServer.compilerOptions(
             completionCommand = "editor.action.triggerSuggest",
             overrideDefFormat = "unicode",
             parameterHintsCommand = "editor.action.triggerParameterHints"
