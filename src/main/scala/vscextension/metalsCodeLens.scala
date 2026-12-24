@@ -18,6 +18,8 @@ object metalsCodeLens {
     initializationOptions(
       compilerOptions = compilerOptions,
       debuggingProvider = true,
+      inputBoxProvider = true,
+      quickPickProvider = true,
       runProvider = true,
       testExplorerProvider = false
     )

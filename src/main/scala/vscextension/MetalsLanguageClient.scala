@@ -13,6 +13,52 @@ import metalsServer.*
 object MetalsLanguageClient {
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
 
+  @js.native
+  private trait MetalsQuickPickItem extends vscode.QuickPickItem {
+    val id: String = js.native
+  }
+
+  @js.native
+  private trait MetalsQuickPickParams extends js.Object {
+    val items: js.Array[MetalsQuickPickItem] = js.native
+    val matchOnDescription: js.UndefOr[Boolean] = js.native
+    val matchOnDetail: js.UndefOr[Boolean] = js.native
+    val placeHolder: js.UndefOr[String] = js.native
+    val ignoreFocusOut: js.UndefOr[Boolean] = js.native
+  }
+
+  private def handleQuickPick(params: js.Any): js.Promise[js.Any] = {
+    val options = params.asInstanceOf[MetalsQuickPickParams]
+    val quickPick = vscode.window.createQuickPick[MetalsQuickPickItem]()
+    quickPick.items = options.items
+    quickPick.placeholder = options.placeHolder
+    quickPick.matchOnDescription = options.matchOnDescription.getOrElse(false)
+    quickPick.matchOnDetail = options.matchOnDetail.getOrElse(false)
+    quickPick.ignoreFocusOut = options.ignoreFocusOut.getOrElse(false)
+
+    new js.Promise[js.Any]((resolve, _) => {
+      var completed = false
+      def complete(result: js.Any): Unit =
+        if (!completed) {
+          completed = true
+          quickPick.dispose()
+          resolve(result)
+        }
+
+      quickPick.onDidAccept { _ =>
+        val selected = quickPick.selectedItems
+        if (selected.length > 0)
+          complete(js.Dynamic.literal(itemId = selected(0).id))
+        else
+          complete(js.Dynamic.literal(cancelled = true))
+      }
+      quickPick.onDidHide { _ =>
+        complete(js.Dynamic.literal(cancelled = true))
+      }
+      quickPick.show()
+    })
+  }
+
   def start(
       context: vscode.ExtensionContext,
       output: vscode.OutputChannel,
@@ -76,6 +122,30 @@ object MetalsLanguageClient {
     output.appendLine(s"Launching Metals $serverVersion.")
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
+
+      val inputBoxHandler: js.Function1[js.Any, js.Any] = params => {
+        val inputPromise =
+          vscode.window
+            .asInstanceOf[js.Dynamic]
+            .applyDynamic("showInputBox")(params)
+            .asInstanceOf[js.Promise[js.UndefOr[String]]]
+        inputPromise.`then`[js.Any] { input =>
+          input.toOption.filter(_.trim.nonEmpty) match {
+            case Some(value) => js.Dynamic.literal(value = value)
+            case None        => js.Dynamic.literal(cancelled = true)
+          }
+        }
+      }
+      context.pushDisposable(
+        client.onRequest(metalsServer.MetalsInputBoxRequest, inputBoxHandler)
+      )
+
+      val quickPickHandler: js.Function1[js.Any, js.Any] = params => {
+        handleQuickPick(params)
+      }
+      context.pushDisposable(
+        client.onRequest(metalsServer.MetalsQuickPickRequest, quickPickHandler)
+      )
 
       // register the Metals CodeLens for main and test
       metalsCodeLens.register(context, client, output)

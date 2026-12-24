@@ -18,6 +18,8 @@ object metalsServer {
   val CompileCleanCommand = "compile-clean"
   val NewScalaFileCommand = "new-scala-file"
   val CreateNewScalaFileCommand = "metalsScala.newScalaFile"
+  val MetalsInputBoxRequest = "metals/inputBox"
+  val MetalsQuickPickRequest = "metals/quickPick"
 
   // below types should match the server side
 
@@ -25,6 +27,8 @@ object metalsServer {
   trait initializationOptions extends js.Object {
     val compilerOptions: compilerOptions = js.native
     val debuggingProvider: Boolean = js.native
+    val inputBoxProvider: Boolean = js.native
+    val quickPickProvider: Boolean = js.native
     val runProvider: Boolean = js.native
     val testExplorerProvider: Boolean = js.native
   }
@@ -44,6 +48,8 @@ object metalsServer {
     def apply(
         compilerOptions: compilerOptions,
         debuggingProvider: Boolean,
+        inputBoxProvider: Boolean,
+        quickPickProvider: Boolean,
         runProvider: Boolean,
         testExplorerProvider: Boolean
     ): initializationOptions =
@@ -51,6 +57,8 @@ object metalsServer {
         .literal(
           compilerOptions = compilerOptions,
           debuggingProvider = debuggingProvider,
+          inputBoxProvider = inputBoxProvider,
+          quickPickProvider = quickPickProvider,
           runProvider = runProvider,
           testExplorerProvider = testExplorerProvider
         )

@@ -39,7 +39,7 @@ object workspaceStatusTest {
                 .toFuture
                 .flatMap { commands =>
                   projectInfo.currentProjectInfo(output).map { message =>
-                    assert(commands.contains(projectInfo.ShowProjectInfoCommand))
+                    assert(commands.contains(metalsCmds.ShowProjectInfoCommand))
                     assert(
                       message.contains("Scala Projects: metals-mvp"),
                       s"Unexpected project info message: $message"

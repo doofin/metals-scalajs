@@ -59,6 +59,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - [x] Ensure Scala syntax grammar is installed so modifiers such as `private` and `final` are highlighted in the editor and hover tooltip.
 - investigate if we can use better type information for lsp request like client.sendRequest. refer to src-res/metals for server side code. don't code yet.
 - [x] Add a New Scala File command to Explorer folder context menus, using Metals' `new-scala-file` request.
+- [x] look at original extension for creating new Scala files. use quick pick
+- create new Scala files: not work after last changes.
 
 5th phase:
 - setup github release actions so that users can easily download it.
