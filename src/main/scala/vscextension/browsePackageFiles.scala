@@ -10,11 +10,28 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
+import typings.node.pathMod
 
 /** Provides functionality to browse Scala package files, Mainly for go to definition for package
   * clauses.
   */
 object browsePackageFiles {
+  @js.native
+  trait pkgQuickPickItem extends vscode.QuickPickItem {
+    val targetUri: vscode.Uri = js.native
+  }
+  object pkgQuickPickItem {
+    /* js.Dynamic
+            .literal(label = name, description = uri.path, targetUri = uri) */
+    def apply(label: String, description: String, targetUri: vscode.Uri): pkgQuickPickItem =
+      js.Dynamic
+        .literal(
+          label = label,
+          description = description,
+          targetUri = targetUri
+        )
+        .asInstanceOf[pkgQuickPickItem]
+  }
 
   private val packageClause =
     """^\s*package\s+((?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*)(?:\.(?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*))*)""".r
@@ -125,14 +142,24 @@ object browsePackageFiles {
   private def stripBackticks(segment: String): String =
     segment.stripPrefix("`").stripSuffix("`")
 
-  private def packageFiles(
+  private[vscextension] def packageFiles(
       document: vscode.TextDocument,
       packagePath: String
+  ): Future[Seq[vscode.Uri]] =
+    packageFiles(
+      document,
+      packagePath,
+      vscode.workspace.workspaceFolders.toOption.toSeq.flatten.map(_.uri)
+    )
+
+  private[vscextension] def packageFiles(
+      document: vscode.TextDocument,
+      packagePath: String,
+      workspaceRoots: Seq[vscode.Uri]
   ): Future[Seq[vscode.Uri]] = {
     val localFolder = packageFolder(document, packagePath).toSeq
-    val dependencyRoots = vscode.workspace.workspaceFolders.toOption.toSeq.flatten.map(folder =>
-      vscode.Uri.joinPath(folder.uri, ".metals", "readonly", "dependencies")
-    )
+    val dependencyRoots =
+      workspaceRoots.map(root => vscode.Uri.joinPath(root, ".metals", "readonly", "dependencies"))
     val localFiles = Future.traverse(localFolder)(readScalaFilesIfPresent)
     val dependencyFiles = Future.traverse(dependencyRoots)(dependencyPackageFiles(_, packagePath))
     for {
@@ -174,8 +201,20 @@ object browsePackageFiles {
       }
 
   private def isFileNotFound(failure: Any): Boolean = {
-    val code = failure.asInstanceOf[js.Dynamic].selectDynamic("code")
-    !js.isUndefined(code) && code.asInstanceOf[String] == "FileNotFound"
+    val outer = failure.asInstanceOf[js.Dynamic]
+    val exception = outer.selectDynamic("exception")
+    val error =
+      if (exception == null || js.isUndefined(exception)) outer
+      else exception.asInstanceOf[js.Dynamic]
+    val missingNames = Set("FileNotFound", "EntryNotFound")
+    def isMissing(value: js.Any): Boolean =
+      value != null && !js.isUndefined(value) && missingNames.contains(value.asInstanceOf[String])
+    val failureText = failure.toString
+    isMissing(error.selectDynamic("code")) ||
+    isMissing(error.selectDynamic("name")) ||
+    failureText.contains("EntryNotFound (FileSystemError)") ||
+    failureText.contains("FileNotFound (FileSystemError)") ||
+    failureText.contains("ENOENT:")
   }
 
   private def packageFolder(
@@ -208,6 +247,18 @@ object browsePackageFiles {
     vscode.window.showErrorMessage(message).toFuture.flatMap(_ => Future.failed(failure))
   }
 
+  /** converts an absolute URI to a relative path with respect to the workspace folder
+    */
+  def toRelativePath(
+      uri: vscode.Uri
+  ): String = {
+    val workspaceFolder: vscode.WorkspaceFolder = vscode.workspace.getWorkspaceFolder(uri).get
+
+    val rootPath = workspaceFolder.uri.fsPath
+    val rel = pathMod.relative(rootPath, uri.fsPath)
+    rel.replace("\\", "/")
+  }
+
   private def selectFile(files: Seq[vscode.Uri], placeholder: String): Future[Option[vscode.Uri]] =
     if (files.isEmpty) {
       vscode.window
@@ -215,18 +266,16 @@ object browsePackageFiles {
         .toFuture
         .map(_ => None)
     } else {
-      val items = js.Array[vscode.QuickPickItem]()
-      files.sortBy(_.path).foreach { uri =>
-        val name = uri.path.split("/").lastOption.getOrElse(uri.path)
-        items.push(
-          js.Dynamic
-            .literal(label = name, description = uri.path, targetUri = uri)
-            .asInstanceOf[vscode.QuickPickItem]
-        )
-      }
+      val items =
+        files.sortBy(_.path).map { uri =>
+          val name =
+            uri.path.split("/").lastOption.getOrElse(uri.path)
+
+          pkgQuickPickItem(label = name, description = toRelativePath(uri), targetUri = uri)
+        }
 
       val quickPick = vscode.window.createQuickPick[vscode.QuickPickItem]()
-      quickPick.items = items
+      quickPick.items = items.map(_.asInstanceOf[vscode.QuickPickItem]).toJSArray
       quickPick.placeholder = placeholder
       quickPick.matchOnDescription = true
 
@@ -243,9 +292,9 @@ object browsePackageFiles {
           val selected = quickPick.selectedItems
           if (selected.length > 0) {
             val uri = selected(0)
-              .asInstanceOf[js.Dynamic]
-              .selectDynamic("targetUri")
-              .asInstanceOf[vscode.Uri]
+              .asInstanceOf[pkgQuickPickItem]
+              .targetUri
+
             complete(uri)
           } else complete(js.undefined.asInstanceOf[js.UndefOr[vscode.Uri]])
         }
