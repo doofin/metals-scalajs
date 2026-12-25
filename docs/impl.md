@@ -14,6 +14,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - use metals mcp.
 - unit test: `sbt test`
 - integration test: `npm test`
+- AI don't modify this document.
 
 
 ## actual steps
@@ -52,7 +53,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 4th phase: 
 - provide go to definition for class files, JARs, decompiled content, and decorations(already implemented via LSP)
 - go to definition for package when package is a folder: can we list the files within the folder and allow navigation to them? 
-- go to definition for a package folder: if Metals has no definition for a package clause in a file located under that package folder, list sibling Scala files through the document URI's workspace filesystem and navigate to the selected file. This also supports decompiled sources under `.metals/readonly`.
+- not work. go to definition for a package folder: if Metals has no definition for a package clause in a file located under that package folder, list sibling Scala files through the document URI's workspace filesystem and navigate to the selected file. This also supports decompiled sources under `.metals/readonly`. try browsing `typings.vscode.mod`(under `.metals/readonly/dependencies/vscode_sjs1_3-sources.jar/typings/vscode/mod/`)
 - add syntax highlighting on hover tooltip(show syntax highlighted scala code in the tooltip), similar to the original extension at src-res/metals-vscode
 - add code lens support for unit tests, similar to the original extension.
 - when code lens is unavailable, show a message 
@@ -63,8 +64,9 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - create new Scala files: not work after last changes.
 - [x] Support Metals settings for JVM properties, MCP, test Code Lenses, icons, semantic highlighting, and project Java home.
 - go to symbol in workspace: implement a middle ware to filter out symbols which are not in the current workspace.(allow user to hide symbols in library,etc)
+- add a test case in BrowsePackageFilesSuite for `typings.vscode.mod`(under `.metals/readonly/dependencies/vscode_sjs1_3-sources.jar/typings/vscode/mod/`) so it can resolve package paths to this folder(the quick pick contains this folder item). assuming the folder exists, no need to mock/create it.
 
-5th phase:
+5th phase: 
 - setup github release actions so that users can easily download it.
 
 ## new features

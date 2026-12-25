@@ -11,14 +11,19 @@ import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
 
+/** Provides functionality to browse Scala package files, Mainly for go to definition for package
+  * clauses.
+  */
 object browsePackageFiles {
-  val BrowsePackageFilesCommand = "metalsMvp.browsePackageFiles"
+
   private val packageClause =
     """^\s*package\s+((?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*)(?:\.(?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*))*)""".r
+  private val importClause =
+    """^\s*import\s+((?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*)(?:\.(?:`[^`]+`|[A-Za-z_$][A-Za-z0-9_$]*))*)""".r
 
   def register(context: vscode.ExtensionContext): Unit = {
     val command = vscode.commands.registerCommand(
-      BrowsePackageFilesCommand,
+      metalsCmds.BrowsePackageFilesCommand,
       { _ => browse().toJSPromise }
     )
     context.pushDisposable(command)
@@ -30,50 +35,49 @@ object browsePackageFiles {
   ): js.Promise[js.Any] =
     packagePathAt(document, position) match {
       case Some(packagePath) =>
-        packageFolder(document, packagePath) match {
-          case Some(directory) =>
-            readScalaFiles(directory)
-              .flatMap { files =>
-                selectFile(files, s"Files in package ${packagePath.replace('/', '.')}")
-              }
-              .map {
-                case Some(uri) =>
-                  new vscode.Location(uri, new vscode.Position(0, 0)).asInstanceOf[js.Any]
-                case None => null.asInstanceOf[js.Any]
-              }
-              .recoverWith { case failure => reportDirectoryError(failure) }
-              .toJSPromise
-          case None => js.Promise.resolve(null.asInstanceOf[js.Any])
-        }
+        packageFiles(document, packagePath)
+          .flatMap(files => selectFile(files, s"Files in package ${packagePath.replace('/', '.')}"))
+          .map {
+            case Some(uri) =>
+              new vscode.Location(uri, new vscode.Position(0, 0)).asInstanceOf[js.Any]
+            case None => null.asInstanceOf[js.Any]
+          }
+          .recoverWith { case failure => reportDirectoryError(failure) }
+          .toJSPromise
       case None => js.Promise.resolve(null.asInstanceOf[js.Any])
     }
 
-  private def browse(): Future[Unit] =
+  /** Opens a file picker to browse Scala files in the specified directory. Returns a Future that
+    * completes when the browsing action is done.
+    */
+  def browse(directory: vscode.Uri) = {
+    readScalaFiles(directory)
+      .flatMap { entries =>
+        selectFile(entries, s"Scala files in ${directory.path}")
+          .flatMap {
+            case Some(uri) =>
+              vscode.workspace
+                .openTextDocument(uri)
+                .toFuture
+                .flatMap(vscode.window.showTextDocument(_).toFuture)
+                .map(_ => ())
+            case None => Future.successful(())
+          }
+      }
+      .recoverWith { case failure =>
+        reportDirectoryError(failure)
+      }
+  }
+
+  /** Opens a file picker to browse Scala files in the current package directory. Returns a Future
+    * that completes when the browsing action is done.
+    */
+  def browse(): Future[Unit] =
     vscode.window.activeTextEditor.toOption match {
       case Some(editor) if editor.document.languageId == "scala" =>
         val directory = vscode.Uri.joinPath(editor.document.uri, "..")
-        readScalaFiles(directory)
-          .flatMap { entries =>
-            selectFile(entries, s"Scala files in ${directory.path}")
-              .flatMap {
-                case Some(uri) =>
-                  vscode.workspace
-                    .openTextDocument(uri)
-                    .toFuture
-                    .flatMap(vscode.window.showTextDocument(_).toFuture)
-                    .map(_ => ())
-                case None => Future.successful(())
-              }
-          }
-          .recoverWith { case failure =>
-            reportDirectoryError(failure)
-          }
-      case Some(_) =>
-        vscode.window
-          .showErrorMessage("Browse package files is available for Scala files.")
-          .toFuture
-          .map(_ => ())
-      case None =>
+        browse(directory)
+      case _ =>
         vscode.window
           .showErrorMessage("Open a Scala file before browsing package files.")
           .toFuture
@@ -83,21 +87,95 @@ object browsePackageFiles {
   private def packagePathAt(
       document: vscode.TextDocument,
       position: vscode.Position
-  ): Option[String] = {
-    val line = document.lineAt(position.line).text
-    packageClause.findFirstMatchIn(line).flatMap { matched =>
-      val pathStart = matched.start(1)
-      val pathEnd = matched.end(1)
-      val cursor = position.character.toInt
-      Option.when(cursor >= pathStart && cursor <= pathEnd) {
-        matched
-          .group(1)
-          .split("\\.")
-          .iterator
-          .map(_.stripPrefix("`").stripSuffix("`"))
-          .mkString("/")
+  ): Option[String] =
+    packagePathAt(document.lineAt(position.line).text, position.character.toInt)
+
+  private[vscextension] def packagePathAt(line: String, cursor: Int): Option[String] = {
+    packageClause
+      .findFirstMatchIn(line)
+      .flatMap { matched =>
+        Option.when(cursor >= matched.start(1) && cursor <= matched.end(1))(
+          pathSegments(matched.group(1)).mkString("/")
+        )
       }
+      .orElse(
+        importClause.findFirstMatchIn(line).flatMap { matched =>
+          val pathStart = matched.start(1)
+          val cursorInPath = cursor - pathStart
+          val rawSegments = matched.group(1).split("\\.")
+          val selectedIndex = rawSegments.indices.find { index =>
+            cursorInPath <= rawSegments.take(index + 1).iterator.map(_.length).sum + index
+          }
+          Option.when(
+            cursor >= pathStart && cursor <= matched.end(1) && selectedIndex.nonEmpty
+          ) {
+            rawSegments
+              .take(selectedIndex.get + 1)
+              .iterator
+              .map(stripBackticks)
+              .mkString("/")
+          }
+        }
+      )
+  }
+
+  private def pathSegments(path: String): Seq[String] =
+    path.split("\\.").iterator.map(stripBackticks).toSeq
+
+  private def stripBackticks(segment: String): String =
+    segment.stripPrefix("`").stripSuffix("`")
+
+  private def packageFiles(
+      document: vscode.TextDocument,
+      packagePath: String
+  ): Future[Seq[vscode.Uri]] = {
+    val localFolder = packageFolder(document, packagePath).toSeq
+    val dependencyRoots = vscode.workspace.workspaceFolders.toOption.toSeq.flatten.map(folder =>
+      vscode.Uri.joinPath(folder.uri, ".metals", "readonly", "dependencies")
+    )
+    val localFiles = Future.traverse(localFolder)(readScalaFilesIfPresent)
+    val dependencyFiles = Future.traverse(dependencyRoots)(dependencyPackageFiles(_, packagePath))
+    for {
+      fromLocal <- localFiles
+      fromDependencies <- dependencyFiles
+    } yield (fromLocal.flatten ++ fromDependencies.flatten).distinctBy(_.path).sortBy(_.path)
+  }
+
+  private def dependencyPackageFiles(
+      dependencies: vscode.Uri,
+      packagePath: String
+  ): Future[Seq[vscode.Uri]] =
+    readDirectoryIfPresent(dependencies).flatMap { entries =>
+      val packageSegments = pathSegments(packagePath)
+      val packageDirectories = entries
+        .filter(_._2 == vscode.FileType.Directory)
+        .map(entry =>
+          vscode.Uri.joinPath(vscode.Uri.joinPath(dependencies, entry._1), packageSegments*)
+        )
+      Future.traverse(packageDirectories)(readScalaFilesIfPresent).map(_.flatten)
     }
+
+  private def readScalaFilesIfPresent(directory: vscode.Uri): Future[Seq[vscode.Uri]] =
+    readScalaFiles(directory).recoverWith { failure =>
+      if (isFileNotFound(failure)) Future.successful(Seq.empty)
+      else Future.failed(failure)
+    }
+
+  private def readDirectoryIfPresent(
+      directory: vscode.Uri
+  ): Future[Seq[(String, vscode.FileType)]] =
+    vscode.workspace.fs
+      .readDirectory(directory)
+      .toFuture
+      .map(_.iterator.map(entry => (entry._1, entry._2)).toSeq)
+      .recoverWith { failure =>
+        if (isFileNotFound(failure)) Future.successful(Seq.empty)
+        else Future.failed(failure)
+      }
+
+  private def isFileNotFound(failure: Any): Boolean = {
+    val code = failure.asInstanceOf[js.Dynamic].selectDynamic("code")
+    !js.isUndefined(code) && code.asInstanceOf[String] == "FileNotFound"
   }
 
   private def packageFolder(
@@ -112,14 +190,12 @@ object browsePackageFiles {
   private def readScalaFiles(directory: vscode.Uri): Future[Seq[vscode.Uri]] =
     vscode.workspace.fs
       .readDirectory(directory)
-      .asInstanceOf[js.Promise[js.Array[js.Array[js.Any]]]]
       .toFuture
       .map { entries =>
         entries.iterator
           .flatMap { entry =>
-            val name = entry(0).asInstanceOf[String]
-            val fileType = entry(1).asInstanceOf[Double].toInt
-            Option.when(name.endsWith(".scala") && (fileType & 1) != 0)(
+            val name = entry._1
+            Option.when(name.endsWith(".scala") && entry._2 == vscode.FileType.File)(
               vscode.Uri.joinPath(directory, name)
             )
           }
@@ -149,22 +225,34 @@ object browsePackageFiles {
         )
       }
 
-      val selected =
-        vscode.window
-          .asInstanceOf[js.Dynamic]
-          .applyDynamic("showQuickPick")(
-            items,
-            js.Dynamic.literal(placeHolder = placeholder)
-          )
-          .asInstanceOf[js.Promise[js.UndefOr[js.Dynamic]]]
+      val quickPick = vscode.window.createQuickPick[vscode.QuickPickItem]()
+      quickPick.items = items
+      quickPick.placeholder = placeholder
+      quickPick.matchOnDescription = true
 
-      selected.toFuture.flatMap {
-        _.toOption match {
-          case Some(item) =>
-            val uri = item.selectDynamic("targetUri").asInstanceOf[vscode.Uri]
-            Future.successful(Some(uri))
-          case None => Future.successful(None)
+      new js.Promise[js.UndefOr[vscode.Uri]]((resolve, _) => {
+        var completed = false
+        def complete(result: js.UndefOr[vscode.Uri]): Unit =
+          if (!completed) {
+            completed = true
+            quickPick.dispose()
+            resolve(result)
+          }
+
+        quickPick.onDidAccept { _ =>
+          val selected = quickPick.selectedItems
+          if (selected.length > 0) {
+            val uri = selected(0)
+              .asInstanceOf[js.Dynamic]
+              .selectDynamic("targetUri")
+              .asInstanceOf[vscode.Uri]
+            complete(uri)
+          } else complete(js.undefined.asInstanceOf[js.UndefOr[vscode.Uri]])
         }
-      }
+        quickPick.onDidHide { _ =>
+          complete(js.undefined.asInstanceOf[js.UndefOr[vscode.Uri]])
+        }
+        quickPick.show()
+      }).toFuture.map(_.toOption)
     }
 }

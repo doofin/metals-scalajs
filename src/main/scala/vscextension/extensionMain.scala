@@ -20,15 +20,6 @@ object extensionMain {
     commands.registerAllCommands(context)
     browsePackageFiles.register(context)
 
-    // show the current language of the document
-    // documentProps.showProps
-
-    // register inline completions like github copilot
-    // inlineCompletions.registerInlineCompletions()
-
-    // quick pick palette, like command palette
-    // quickPick.showQuickPick()
-
     scalaDocActions.register(context)
 
     MetalsClient.start(context)

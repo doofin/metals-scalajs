@@ -30,7 +30,7 @@ object metalsImportSuite {
           .activate()
           .`then`((_: js.Any) =>
             vscode.commands
-              .executeCommand[js.Array[String]]("metalsMvp.importBuild")
+              .executeCommand[js.Array[String]](metalsCmds.ImportBuild)
               .`then`({ buildTargets =>
                 consoleLog(s"Metals build targets: ${buildTargets.mkString(", ")}")
 

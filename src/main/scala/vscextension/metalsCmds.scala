@@ -7,4 +7,5 @@ object metalsCmds {
   val prefix = "metalsScala."
   val ImportBuild = prefix + "importBuild"
   val ShowProjectInfoCommand = prefix + "showProjectInfo"
+  val BrowsePackageFilesCommand = prefix + "browsePackageFiles"
 }

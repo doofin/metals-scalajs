@@ -33,7 +33,8 @@ object IntegrationTestMain {
 
     // integration tests for Munit. put your Munit test suites here
     Seq(
-      new MetalsMvpSupportSuite
+      new MetalsMvpSupportSuite,
+      new BrowsePackageFilesSuite
     ).foreach(execMunitTests)
   }
 
