@@ -14,6 +14,48 @@ object MetalsLanguageClient {
   private var activeClient: Option[vsLanguageClient.LanguageClient] = None
 
   @js.native
+  private trait MetalsInputBoxParams extends js.Object {
+    val value: js.UndefOr[String] = js.native
+    val prompt: js.UndefOr[String] = js.native
+    val placeholder: js.UndefOr[String] = js.native
+    val password: js.UndefOr[Boolean] = js.native
+    val ignoreFocusOut: js.UndefOr[Boolean] = js.native
+  }
+
+  private def handleInputBox(options: MetalsInputBoxParams) = {
+    val inputBox = vscode.window.createInputBox()
+    inputBox.value = options.value.getOrElse("")
+    inputBox.prompt = options.prompt
+    inputBox.placeholder = options.placeholder
+    inputBox.ignoreFocusOut = options.ignoreFocusOut.getOrElse(false)
+
+    // create a promise that resolves when the input box is completed
+    new js.Promise[js.Any]((resolve, _) => {
+      var completed = false
+      def complete(result: js.Any): Unit =
+        if (!completed) {
+          completed = true
+          inputBox.dispose()
+          resolve(result)
+        }
+
+      inputBox.onDidAccept { _ =>
+        val inputValue = inputBox.value
+        complete(
+          if (inputValue.trim.nonEmpty)
+            js.Dynamic.literal(value = inputValue)
+          else
+            js.Dynamic.literal(cancelled = true)
+        )
+      }
+      inputBox.onDidHide { _ =>
+        complete(js.Dynamic.literal(cancelled = true))
+      }
+      inputBox.show()
+    })
+  }
+
+  @js.native
   private trait MetalsQuickPickItem extends vscode.QuickPickItem {
     val id: String = js.native
   }
@@ -27,8 +69,7 @@ object MetalsLanguageClient {
     val ignoreFocusOut: js.UndefOr[Boolean] = js.native
   }
 
-  private def handleQuickPick(params: js.Any): js.Promise[js.Any] = {
-    val options = params.asInstanceOf[MetalsQuickPickParams]
+  private def handleQuickPick(options: MetalsQuickPickParams): js.Promise[js.Any] = {
     val quickPick = vscode.window.createQuickPick[MetalsQuickPickItem]()
     quickPick.items = options.items
     quickPick.placeholder = options.placeHolder
@@ -123,25 +164,15 @@ object MetalsLanguageClient {
     client.start().`then`[Unit] { _ =>
       output.appendLine(s"Metals $serverVersion initialized.")
 
-      val inputBoxHandler: js.Function1[js.Any, js.Any] = params => {
-        val inputPromise =
-          vscode.window
-            .asInstanceOf[js.Dynamic]
-            .applyDynamic("showInputBox")(params)
-            .asInstanceOf[js.Promise[js.UndefOr[String]]]
-        inputPromise.`then`[js.Any] { input =>
-          input.toOption.filter(_.trim.nonEmpty) match {
-            case Some(value) => js.Dynamic.literal(value = value)
-            case None        => js.Dynamic.literal(cancelled = true)
-          }
-        }
-      }
       context.pushDisposable(
-        client.onRequest(metalsServer.MetalsInputBoxRequest, inputBoxHandler)
+        client.onRequest(
+          metalsServer.MetalsInputBoxRequest,
+          params => handleInputBox(params.asInstanceOf[MetalsInputBoxParams])
+        )
       )
 
       val quickPickHandler: js.Function1[js.Any, js.Any] = params => {
-        handleQuickPick(params)
+        handleQuickPick(params.asInstanceOf[MetalsQuickPickParams])
       }
       context.pushDisposable(
         client.onRequest(metalsServer.MetalsQuickPickRequest, quickPickHandler)

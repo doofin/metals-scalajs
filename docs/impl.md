@@ -61,6 +61,8 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - [x] Add a New Scala File command to Explorer folder context menus, using Metals' `new-scala-file` request.
 - [x] look at original extension for creating new Scala files. use quick pick
 - create new Scala files: not work after last changes.
+- metals options: investigate how to pass metals options from the VS Code extension to the Metals server. look into the original implementation
+- go to symbol in workspace: implement a middle ware to filter out symbols which are not in the current workspace.(allow user to hide symbols in library,etc)
 
 5th phase:
 - setup github release actions so that users can easily download it.

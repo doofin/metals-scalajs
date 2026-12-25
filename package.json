@@ -84,7 +84,7 @@
             },
             {
                 "command": "metalsScala.newScalaFile",
-                "title": "Metals scala: New Scala File..."
+                "title": "Scala: New Scala File"
             }
         ],
         "keybindings": [
