@@ -27,6 +27,7 @@ object metalsServer {
   trait initializationOptions extends js.Object {
     val compilerOptions: compilerOptions = js.native
     val debuggingProvider: Boolean = js.native
+    val icons: String = js.native
     val inputBoxProvider: Boolean = js.native
     val quickPickProvider: Boolean = js.native
     val runProvider: Boolean = js.native
@@ -48,6 +49,7 @@ object metalsServer {
     def apply(
         compilerOptions: compilerOptions,
         debuggingProvider: Boolean,
+        icons: String,
         inputBoxProvider: Boolean,
         quickPickProvider: Boolean,
         runProvider: Boolean,
@@ -57,6 +59,7 @@ object metalsServer {
         .literal(
           compilerOptions = compilerOptions,
           debuggingProvider = debuggingProvider,
+          icons = icons,
           inputBoxProvider = inputBoxProvider,
           quickPickProvider = quickPickProvider,
           runProvider = runProvider,

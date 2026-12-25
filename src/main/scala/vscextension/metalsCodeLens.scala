@@ -14,10 +14,11 @@ import metalsServer.*
   */
 object metalsCodeLens {
 
-  def genInitOptions(compilerOptions: compilerOptions) =
+  def genInitOptions(compilerOptions: compilerOptions, icons: String) =
     initializationOptions(
       compilerOptions = compilerOptions,
       debuggingProvider = true,
+      icons = icons,
       inputBoxProvider = true,
       quickPickProvider = true,
       runProvider = true,

@@ -20,13 +20,23 @@ object MetalsClient {
       getVsConfigStr(configuration, "serverVersion", MetalsParse.DefaultServerVersion)
     val javaVersionValue =
       getVsConfigStr(configuration, "javaVersion", MetalsParse.DefaultJavaVersion.toString)
+    val serverPropertiesValue =
+      configuration.get[js.Array[String]]("serverProperties", js.Array[String]()).toSeq
+    val iconsValue = getVsConfigStr(configuration, "icons", "vscode")
 
     val startup =
       (
         MetalsParse.requiredJavaVersion(javaVersionValue),
-        MetalsParse.metalsCoordinate(serverVersion)
+        MetalsParse.metalsCoordinate(serverVersion),
+        MetalsParse.serverProperties(serverPropertiesValue),
+        MetalsParse.icons(iconsValue)
       ) match {
-        case (Right(requiredJavaVersion), Right(coordinate)) =>
+        case (
+              Right(requiredJavaVersion),
+              Right(coordinate),
+              Right(serverProperties),
+              Right(icons)
+            ) =>
           chain(
             metalsEnvironment.resolve(
               getVsConfigStr(configuration, "metalsJavaHome", ""),
@@ -35,11 +45,22 @@ object MetalsClient {
               output
             )
           ) { runtime =>
-            MetalsLanguageClient.start(context, output, serverVersion, runtime)
+            MetalsLanguageClient.start(
+              context,
+              output,
+              serverVersion,
+              runtime,
+              serverProperties,
+              icons
+            )
           }
-        case (Left(message), _) =>
+        case (Left(message), _, _, _) =>
           rejected[Unit](error(message))
-        case (_, Left(message)) =>
+        case (_, Left(message), _, _) =>
+          rejected[Unit](error(message))
+        case (_, _, Left(message), _) =>
+          rejected[Unit](error(message))
+        case (_, _, _, Left(message)) =>
           rejected[Unit](error(message))
       }
 

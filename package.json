@@ -119,7 +119,50 @@
                 "metals.metalsJavaHome": {
                     "type": "string",
                     "default": "",
-                    "description": "Optional Java home directory used to run Metals."
+                    "description": "Java home directory used to run Metals. Different from java.home"
+                },
+                "metals.serverProperties": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^-((X[a-zA-Z0-9:]+)|(D[a-zA-Z0-9._-]+(=[^\\s]*)?)|(XX:[+-]?[a-zA-Z0-9]+(=[a-zA-Z0-9.,]+)?)|(agentlib:[a-zA-Z0-9]+(=[^\\s]*)?)|(agentpath:[^\\s]+(=[^\\s]*)?)|([a-zA-Z0-9]+))$"
+                    },
+                    "default": [],
+                    "markdownDescription": "Optional JVM properties passed to the Metals server at startup. Use one option per item, for example `-Dhttps.proxyHost=proxy.example.com`, `-Dhttps.proxyPort=8080`, or `-Dmetals.statistics=all`. Changes require restarting the extension host."
+                },
+                "metals.startMcpServer": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Start Metals' MCP server."
+                },
+                "metals.testUserInterface": {
+                    "type": "string",
+                    "enum": [
+                        "Code Lenses"
+                    ],
+                    "default": "Code Lenses",
+                    "description": "Test UI used by this extension. Currently only Code Lenses are supported."
+                },
+                "metals.icons": {
+                    "type": "string",
+                    "enum": [
+                        "vscode",
+                        "octicons",
+                        "atom",
+                        "unicode"
+                    ],
+                    "default": "vscode",
+                    "description": "Icon style used by Metals. Changes require restarting the extension host."
+                },
+                "metals.enableSemanticHighlighting": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable semantic highlighting provided by Metals."
+                },
+                "metals.javaHome": {
+                    "type": "string",
+                    "scope": "machine-overridable",
+                    "description": "Optional Java home used by Metals for compiling and running project tasks. This is separate from metals.metalsJavaHome, which selects the JDK for the Metals server itself."
                 }
             }
         },

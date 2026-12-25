@@ -104,12 +104,15 @@ object MetalsLanguageClient {
       context: vscode.ExtensionContext,
       output: vscode.OutputChannel,
       serverVersion: String,
-      runtime: MetalsRuntime
+      runtime: MetalsRuntime,
+      serverProperties: Seq[String],
+      icons: String
   ): js.Promise[Unit] = {
     val serverArgs = runtime.requiredVmOptions.toSeq ++ Seq(
       "-Xss4m",
       "-Xms100m",
       "-Dmetals.client=vscode",
+    ) ++ serverProperties ++ Seq(
       "-classpath",
       runtime.classpath,
       "scala.meta.metals.Main"
@@ -138,7 +141,8 @@ object MetalsLanguageClient {
             completionCommand = "editor.action.triggerSuggest",
             overrideDefFormat = "unicode",
             parameterHintsCommand = "editor.action.triggerParameterHints"
-          )
+          ),
+          icons
         ),
         middleware = metalsLspMiddleware.mMiddleware(() => activeClient)
       )
