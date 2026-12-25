@@ -7,64 +7,83 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
+import scala.scalajs.js.Promise
 
+/** Provides utilities for starting and stopping the Metals language server client, including
+  * resolving the runtime environment and handling configuration.
+  */
 object MetalsClient {
+  case class metalsConfig(
+      metalsJavaHomePath: String,
+      javaVersion: Int,
+      serverVersion: String,
+      serverProperties: Seq[String],
+      icons: String
+  )
+
+  def vsConfig2metals(cfg: vscode.WorkspaceConfiguration) = {
+    val metalsJavaHomePath = getCfg(cfg, "metalsJavaHome", "")
+    val serverVersion =
+      getCfg(cfg, "serverVersion", MetalsParse.DefaultServerVersion)
+    val javaVersionValue =
+      getCfg(cfg, "javaVersion", MetalsParse.DefaultJavaVersion.toString)
+    val serverPropertiesValue =
+      cfg.get[js.Array[String]]("serverProperties", js.Array[String]()).toSeq
+    val iconsValue = getCfg(cfg, "icons", "vscode")
+    (
+      MetalsParse.requiredJavaVersion(javaVersionValue),
+      MetalsParse.metalsCoordinate(serverVersion),
+      MetalsParse.serverProperties(serverPropertiesValue),
+      MetalsParse.icons(iconsValue)
+    ) match {
+      case (
+            Right(javaVersionP),
+            Right(serverVersionP),
+            Right(serverProperties),
+            Right(icons)
+          ) =>
+        metalsConfig(
+          metalsJavaHomePath,
+          javaVersionP,
+          serverVersionP,
+          serverProperties,
+          icons
+        )
+      case x =>
+        throw new Exception(s"Failed to parse Metals configuration: $x")
+    }
+  }
+
   def start(context: vscode.ExtensionContext): js.Promise[Unit] = {
     val output = vscode.window.createOutputChannel("Metals")
     context.pushDisposable(output.asInstanceOf[vscode.Disposable])
     output.appendLine("Starting Metals Scala.js .")
     codeFormatter.initialize(output)
 
-    val configuration = vscode.workspace.getConfiguration("metals")
-    val serverVersion =
-      getVsConfigStr(configuration, "serverVersion", MetalsParse.DefaultServerVersion)
-    val javaVersionValue =
-      getVsConfigStr(configuration, "javaVersion", MetalsParse.DefaultJavaVersion.toString)
-    val serverPropertiesValue =
-      configuration.get[js.Array[String]]("serverProperties", js.Array[String]()).toSeq
-    val iconsValue = getVsConfigStr(configuration, "icons", "vscode")
+    val cfg = vscode.workspace.getConfiguration("metals")
 
-    val startup =
-      (
-        MetalsParse.requiredJavaVersion(javaVersionValue),
-        MetalsParse.metalsCoordinate(serverVersion),
-        MetalsParse.serverProperties(serverPropertiesValue),
-        MetalsParse.icons(iconsValue)
-      ) match {
-        case (
-              Right(requiredJavaVersion),
-              Right(coordinate),
-              Right(serverProperties),
-              Right(icons)
-            ) =>
-          chain(
-            metalsEnvironment.resolve(
-              getVsConfigStr(configuration, "metalsJavaHome", ""),
-              requiredJavaVersion,
-              coordinate,
-              output
-            )
-          ) { runtime =>
-            MetalsLanguageClient.start(
-              context,
-              output,
-              serverVersion,
-              runtime,
-              serverProperties,
-              icons
-            )
-          }
-        case (Left(message), _, _, _) =>
-          rejected[Unit](error(message))
-        case (_, Left(message), _, _) =>
-          rejected[Unit](error(message))
-        case (_, _, Left(message), _) =>
-          rejected[Unit](error(message))
-        case (_, _, _, Left(message)) =>
-          rejected[Unit](error(message))
+    val parsedCfg = vsConfig2metals(cfg)
+
+    val metalsRuntime = metalsEnv.resolve(
+      parsedCfg.metalsJavaHomePath,
+      parsedCfg.javaVersion,
+      parsedCfg.serverVersion,
+      output
+    )
+
+    val langClientP: Promise[Unit] =
+      metalsRuntime.`then` { runtime =>
+        MetalsLanguageClient.start(
+          context,
+          output,
+          parsedCfg.serverVersion,
+          runtime,
+          parsedCfg.serverProperties,
+          parsedCfg.icons
+        )
       }
 
-    startup.`catch`[Unit] { (failure: Any) =>
+    langClientP.`catch`[Unit] { (failure: Any) =>
       val message = failureMessage(failure)
       output.appendLine(s"Metals startup failed: $message")
       output.show()
@@ -85,7 +104,7 @@ object MetalsClient {
     * @param defaultValue
     * @return
     */
-  private def getVsConfigStr(
+  private def getCfg(
       configuration: vscode.WorkspaceConfiguration,
       key: String,
       defaultValue: String

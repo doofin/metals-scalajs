@@ -1,19 +1,20 @@
 package vscextension
 
-import scala.scalajs.js
-import scala.scalajs.js.JSConverters.*
-import scala.scalajs.js.annotation.JSImport
-
-import typings.vscode.mod as vscode
 import typings.node.childProcessMod as childProcess
 import typings.node.pathMod
 import typings.node.processMod as process
+import typings.vscode.mod as vscode
+
+import scala.scalajs.js
+import scala.scalajs.js.JSConverters.*
 import scala.scalajs.js.Promise
 
 import jsUtils.*
 
-// metalsEnvironment
-object metalsEnvironment {
+/** Provides utilities for resolving the Metals runtime environment, including the Java runtime,
+  * classpath, and required JVM options.
+  */
+object metalsEnv {
   final case class ProcessOutput(stdout: String, stderr: String)
 
   final case class MetalsRuntime(
@@ -24,6 +25,9 @@ object metalsEnvironment {
   private val RequiredVmOptionsPath =
     "META-INF/metals-required-vm-options.txt"
 
+  /** resolves the Metals runtime environment, including the Java runtime, classpath, and required
+    * JVM options.
+    */
   def resolve(
       configuredJavaHome: String,
       requiredJavaVersion: Int,
@@ -73,7 +77,7 @@ object metalsEnvironment {
       if (index >= candidates.length) {
         rejected[String](
           error(
-            s"No Java runtime at least version $requiredVersion was found. " +
+            s"No Java runtime >= $requiredVersion was found. " +
               "Set JAVA_HOME or metals.metalsJavaHome to a compatible JDK."
           )
         )

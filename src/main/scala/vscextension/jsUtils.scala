@@ -11,15 +11,6 @@ object jsUtils {
   def rejected[A](reason: js.Any): js.Promise[A] =
     new js.Promise[A]((_, reject) => reject(reason))
 
-  def chain[A, B](promise: js.Promise[A])(next: A => js.Promise[B]): js.Promise[B] = {
-    val callback: js.Function1[A, js.Any] =
-      value => next(value).asInstanceOf[js.Any]
-    promise
-      .asInstanceOf[js.Dynamic]
-      .applyDynamic("then")(callback)
-      .asInstanceOf[js.Promise[B]]
-  }
-
   def hasError(value: js.Any): Boolean =
     value != null && !js.isUndefined(value)
 

@@ -2,7 +2,7 @@ package vscextension
 
 import scala.scalajs.js
 import scala.scalajs.js.JSConverters.*
-import vscextension.metalsEnvironment.MetalsRuntime
+import vscextension.metalsEnv.MetalsRuntime
 import typings.vscode.mod as vscode
 
 import com.ecofunctor.vsc.facade.vsLanguageClient
@@ -111,7 +111,7 @@ object MetalsLanguageClient {
     val serverArgs = runtime.requiredVmOptions.toSeq ++ Seq(
       "-Xss4m",
       "-Xms100m",
-      "-Dmetals.client=vscode",
+      "-Dmetals.client=vscode"
     ) ++ serverProperties ++ Seq(
       "-classpath",
       runtime.classpath,
