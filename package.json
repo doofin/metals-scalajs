@@ -83,6 +83,16 @@
                 "enablement": "editorLangId == scala"
             },
             {
+                "command": "metals.compile-clean",
+                "category": "Metals",
+                "title": "Recompile workspace"
+            },
+            {
+                "command": "metals.reset-workspace",
+                "category": "Metals",
+                "title": "Clear caches and reimport project"
+            },
+            {
                 "command": "metalsScala.newScalaFile",
                 "title": "Scala: New Scala File"
             }

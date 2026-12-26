@@ -67,6 +67,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - add a test case in BrowsePackageFilesSuite for `typings.vscode.mod`(under `.metals/readonly/dependencies/vscode_sjs1_3-sources.jar/typings/vscode/mod/`) so it can resolve package paths to this folder(the quick pick contains this folder item). assuming the folder exists, no need to mock/create it.
 
 5th phase: 
+- [x] Expose Metals' "Recompile workspace" and confirmation-based "Clear caches and reimport project" commands through the Command Palette.
 - setup github release actions so that users can easily download it.
 
 ## new features

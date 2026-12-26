@@ -1,18 +1,34 @@
-# VS Code extensions with Scala.js
-This repository demonstrates how to build VS Code extensions using Scala.js, including examples of:
-- commands
-- inline completions
-- code actions
-- language-client integration
-- syntax highlighting
+# metals extension with Scala.js
+This is a rewrite of the original metals extension(https://github.com/scalameta/metals-vscode) using Scala.js. It also introduces some new features.
 
-And also testing infrastructure:
-- basic unit tests with MUnit under `src/test/scala`
-- integration tests with VS Code extension host under `src/inteTest`
-see [docs/test.md](./docs/test.md) for details.
+New features:
+- go to definition for package folders(show the list of files within the folder)
 
-WIP:
-- language configuration(Comment toggling,Brackets definition,etc)
+
+Existing features:
+As most features are provided via lsp by metals server, many features are almost automatically available in this extension,as it implements the lsp client:
+
+| Feature               | Status | Notes                                                                                            |
+| --------------------- | :----: | ------------------------------------------------------------------------------------------------ |
+| Import build          |   Y    | Works with sbt, Gradle, Maven, Mill and Bloop.                                                   |
+| Compile errors        |   Y    | Syntax errors as you type and type errors on file save.                                          |
+| Completions           |   Y    |                                                                                                  |
+| Hover (type at point) |   Y    |                                                                                                  |
+| Goto definition       |   Y    | Works for project sources and Java/Scala library dependencies.                                   |
+| Document symbols      |   Y    |                                                                                                  |
+| Formatting            |   Y    | Uses Scalafmt.                                                                                   |
+| Find references       |   Y    |                                                                                                  |
+| Find implementations  |   Y    |                                                                                                  |
+| Workspace symbol      |   Y    | Searches workspace sources and library dependencies. All-lowercase queries are case-insensitive. |
+| Highlight             |   Y    |                                                                                                  |
+| Folding               |   Y    |                                                                                                  |
+| Rename symbol         |   Y    |                                                                                                  |
+| Run/Debug             |   Y    |                                                                                                  |
+| Code actions          |   Y    |                                                                                                  |
+| Organize imports      |   Y    |                                                                                                  |
+| Show implicits        |   Y    |                                                                                                  |
+| Basic Java support    |   Y    | Most basic features aside from signature help and semantic tokens.                               |
+
 
 ## Get started
 

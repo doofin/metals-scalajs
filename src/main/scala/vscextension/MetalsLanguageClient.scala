@@ -207,6 +207,20 @@ object MetalsLanguageClient {
         vscode.commands.registerCommand(metalsCmds.ImportBuild, importBuildHandler)
       context.pushDisposable(importBuild)
 
+      val recompileWorkspace =
+        vscode.commands.registerCommand(
+          metalsCmds.RecompileWorkspaceCommand,
+          (_: Any) => CompileCleanRequest.send(client)
+        )
+      context.pushDisposable(recompileWorkspace)
+
+      val resetWorkspace =
+        vscode.commands.registerCommand(
+          metalsCmds.ResetWorkspaceCommand,
+          (_: Any) => ResetWorkspaceRequest.send(client)
+        )
+      context.pushDisposable(resetWorkspace)
+
       val newScalaFileHandler: Any => Any = directory =>
         metalsServer.NewScalaFileRequest.send(
           client,

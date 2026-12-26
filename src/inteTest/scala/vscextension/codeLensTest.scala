@@ -28,7 +28,20 @@ object codeLensTest {
           thisExtension.get
             .activate()
             .toFuture
-            .flatMap(_ => vscode.commands.executeCommand[js.Any](CompileCleanCommand).toFuture)
+            .flatMap(_ => vscode.commands.getCommands().toFuture)
+            .flatMap { registeredCommands =>
+              assert(
+                registeredCommands.contains(metalsCmds.RecompileWorkspaceCommand),
+                "The Recompile workspace command was not registered."
+              )
+              assert(
+                registeredCommands.contains(metalsCmds.ResetWorkspaceCommand),
+                "The Clear caches and reimport project command was not registered."
+              )
+              vscode.commands
+                .executeCommand[js.Any](metalsCmds.RecompileWorkspaceCommand)
+                .toFuture
+            }
             .flatMap(_ => vscode.workspace.openTextDocument(testFixtureUri).toFuture)
             .flatMap { document =>
               vscode.commands

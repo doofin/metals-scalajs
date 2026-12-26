@@ -16,6 +16,7 @@ object metalsServer {
   val BuildConnectCommand = "build-connect"
   val ListBuildTargetsCommand = "list-build-targets"
   val CompileCleanCommand = "compile-clean"
+  val ResetWorkspaceCommand = "reset-workspace"
   val NewScalaFileCommand = "new-scala-file"
   val CreateNewScalaFileCommand = "metalsScala.newScalaFile"
   val MetalsInputBoxRequest = "metals/inputBox"
@@ -199,6 +200,8 @@ object metalsServer {
   val BuildImportRequest = CommandRequest0[js.Any](BuildImportCommand)
   val BuildConnectRequest = CommandRequest0[js.Any](BuildConnectCommand)
   val ListBuildTargetsRequest = CommandRequest0[js.Array[String]](ListBuildTargetsCommand)
+  val CompileCleanRequest = CommandRequest0[js.Any](CompileCleanCommand)
+  val ResetWorkspaceRequest = CommandRequest0[js.Any](ResetWorkspaceCommand)
   val NewScalaFileRequest =
     CommandRequest[Option[String], js.Any](
       NewScalaFileCommand,

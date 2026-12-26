@@ -8,4 +8,6 @@ object metalsCmds {
   val ImportBuild = prefix + "importBuild"
   val ShowProjectInfoCommand = prefix + "showProjectInfo"
   val BrowsePackageFilesCommand = prefix + "browsePackageFiles"
+  val RecompileWorkspaceCommand = "metals.compile-clean"
+  val ResetWorkspaceCommand = "metals.reset-workspace"
 }
