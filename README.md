@@ -1,6 +1,9 @@
 # metals extension with Scala.js
 This is a rewrite of the original metals extension(https://github.com/scalameta/metals-vscode) using Scala.js. It also introduces some new features.
 
+Download at [releases](https://github.com/doofin/metals-scalajs/releases) or build from source.
+
+
 New features:
 - go to definition for package folders(show the list of files within the folder)
 
