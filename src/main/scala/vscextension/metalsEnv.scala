@@ -28,21 +28,21 @@ object metalsEnv {
   /** resolves the Metals runtime environment, including the Java runtime, classpath, and required
     * JVM options.
     */
-  def resolve(
-      configuredJavaHome: String,
-      requiredJavaVersion: Int,
-      coordinate: String,
+  def resolveMetalsRuntime(
+      javaHome: String,
+      javaVersion: Int,
+      metalsVersion: String,
       output: vscode.OutputChannel
   ): js.Promise[MetalsRuntime] =
-    resolveJava(configuredJavaHome, requiredJavaVersion, output).`then`[MetalsRuntime] { java =>
-      fetchMetals(coordinate, output).`then`[MetalsRuntime] { classpath =>
+    resolveJava(javaHome, javaVersion, output).`then`[MetalsRuntime] { java =>
+      fetchMetals(metalsVersion, output).`then`[MetalsRuntime] { classpath =>
         readRequiredVmOptions(classpath).`then`[MetalsRuntime] { vmOptions =>
           MetalsRuntime(java, classpath, vmOptions)
         }
       }
     }
 
-  /** resolves the Java runtime to use based on the configured home, environment variables, and
+  /** Resolves the Java runtime to use based on the configured home, environment variables, and
     * required version.
     *
     * @param configuredHome
@@ -116,14 +116,14 @@ object metalsEnv {
 
   /** Fetches the Metals dependency for the given coordinate using Coursier.
     *
-    * @param coordinate
-    *   The Metals dependency coordinate (e.g., "org.scalameta:metals_2.13:1.6.9").
+    * @param metalsVersion
+    *   The Metals version (e.g., "org.scalameta:metals_2.13:1.6.9").
     * @param output
     *   The VS Code output channel for logging.
     * @return
     */
   private def fetchMetals(
-      coordinate: String,
+      metalsVersion: String,
       output: vscode.OutputChannel
   ): js.Promise[String] = {
     val args = Seq(
@@ -131,7 +131,7 @@ object metalsEnv {
       "-p",
       "--ttl",
       "Inf",
-      coordinate,
+      metalsVersion,
       "-r",
       "bintray:scalacenter/releases",
       "-r",
@@ -154,12 +154,12 @@ object metalsEnv {
         if (classpath.isEmpty) {
           rejected[String](error("Coursier returned an empty Metals classpath."))
         } else {
-          output.appendLine(s"Resolved Metals dependency: $coordinate.")
+          output.appendLine(s"Resolved Metals dependency: $metalsVersion.")
           js.Promise.resolve(classpath)
         }
       }
 
-    output.appendLine(s"Resolving Metals dependency: $coordinate.")
+    output.appendLine(s"Resolving Metals dependency: $metalsVersion.")
 
     fetchWith("cs").`catch`[String] { (csFailure: Any) =>
       output.appendLine(

@@ -64,7 +64,7 @@ object MetalsClient {
 
     val parsedCfg = vsConfig2metals(cfg)
 
-    val metalsRuntime = metalsEnv.resolve(
+    val metalsRuntime = metalsEnv.resolveMetalsRuntime(
       parsedCfg.metalsJavaHomePath,
       parsedCfg.javaVersion,
       parsedCfg.serverVersion,

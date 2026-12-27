@@ -119,17 +119,22 @@
                 "metals.serverVersion": {
                     "type": "string",
                     "default": "1.6.9",
-                    "description": "Pinned version of the Metals server to launch."
+                    "description": "Metals server version."
                 },
                 "metals.javaVersion": {
                     "type": "string",
-                    "default": "25",
-                    "description": "Minimum Java version required to run Metals."
+                    "default": "11",
+                    "description": "java version to run Metals."
                 },
                 "metals.metalsJavaHome": {
                     "type": "string",
                     "default": "",
                     "description": "Java home directory used to run Metals. Different from java.home"
+                },
+                "metals.javaHome": {
+                    "type": "string",
+                    "scope": "machine-overridable",
+                    "description": "Optional Java home used by Metals for compiling and running project tasks. This is separate from metals.metalsJavaHome, which selects the JDK for the Metals server itself."
                 },
                 "metals.serverProperties": {
                     "type": "array",
@@ -168,27 +173,10 @@
                     "type": "boolean",
                     "default": true,
                     "description": "Enable semantic highlighting provided by Metals."
-                },
-                "metals.javaHome": {
-                    "type": "string",
-                    "scope": "machine-overridable",
-                    "description": "Optional Java home used by Metals for compiling and running project tasks. This is separate from metals.metalsJavaHome, which selects the JDK for the Metals server itself."
                 }
             }
         },
         "menus": {
-            "file/newFile": [
-                {
-                    "command": "extension.helloWorld",
-                    "group": "navigation"
-                }
-            ],
-            "editor/context": [
-                {
-                    "command": "extension.helloWorld",
-                    "group": "1_modification"
-                }
-            ],
             "explorer/context": [
                 {
                     "command": "metalsScala.newScalaFile",
