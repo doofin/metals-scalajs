@@ -14,7 +14,7 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - use metals mcp.
 - unit test: `sbt test`
 - integration test: `npm test`
-- AI don't modify this document.
+- AI/agent: don't modify this document.
 
 
 ## actual steps
@@ -67,8 +67,11 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - add a test case in BrowsePackageFilesSuite for `typings.vscode.mod`(under `.metals/readonly/dependencies/vscode_sjs1_3-sources.jar/typings/vscode/mod/`) so it can resolve package paths to this folder(the quick pick contains this folder item). assuming the folder exists, no need to mock/create it.
 
 5th phase: 
-- [x] Expose Metals' "Recompile workspace" and confirmation-based "Clear caches and reimport project" commands through the Command Palette.
-- setup github release actions so that users can easily download it.
+- Expose Metals' "Recompile workspace" and confirmation-based "Clear caches and reimport project" commands through the Command Palette.
+- REPL support for interactive Scala sessions(sbt console) like a Haskell-style REPL
+- code action for case split(match exhaustive). we already have autocompletion for match case via lsp. it will provide code actions for a value
+- Add a code action to case-split a value into an exhaustive match. needs implementation on server side.
+- setup github actions for release  to build vsix so that users can easily download it from github. make the action trigger on new tags.
 
 ## new features
 Here's potential new features aside from the original extension:
