@@ -8,7 +8,9 @@ Prerequisites:
 - [coursier](https://get-coursier.io/) available in your PATH
 
 New features:
-- go to definition for package folders(show the list of files within the folder). For example, go to definition for `import typings.vscode.mod` will show the files within the `mod` folder in a quick pick list.
+- go to definition for package folders(show the list of files within the folder). For example, go to definition for `import typings.vscode.mod` will show the files within the `mod` folder in a quick pick list.<img width="500" alt="image" src="https://github.com/user-attachments/assets/175fb135-e329-454f-9fdb-1d8f86cbd7e4" />
+- simplified view of document symbols(so it only shows methods, classes, etc, not values)
+
 
 
 Existing features:
