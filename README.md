@@ -6,10 +6,9 @@ Download at [releases](https://github.com/doofin/metals-scalajs/releases) or bui
 
 Prerequisites:
 - [coursier](https://get-coursier.io/) available in your PATH
-- 
 
 New features:
-- go to definition for package folders(show the list of files within the folder)
+- go to definition for package folders(show the list of files within the folder). For example, go to definition for `import typings.vscode.mod` will show the files within the `mod` folder in a quick pick list.
 
 
 Existing features:
@@ -148,8 +147,9 @@ You can find more information and tutorials on the [Scala.js website](https://ww
  - [SBT](https://www.scala-sbt.org) build tool for building the project
  - [scalajs-bundler](https://github.com/scalacenter/scalajs-bundler) for bundling the JavaScript dependencies
 
-# contribute
-Welcome to contribute to this project! Here are some ideas:
-- Add more examples for vscode extension features.
-- Add github actions for automatic release 
-- Add extension-host integration tests.
+# Motivation
+Originally, I tried to simplify the view of document symbols(so it only shows methods, classes, etc, not values). I tried to contribute to the Metals server side, but found it challenging to make the unit tests work, and the CI and tests running took long time. so I do some research and found that there is an middleware mechanism in VSCode extensions that allows to intercept and modify the lsp messages.
+
+Then I clone the original metals extension(written in TypeScript) and ask AI to add the feature. However, this is not successful(may be due to the hybrid nature of typescript, or my lack of familiarity with TypeScript).
+
+Why spend so much effort on a language I don't like? And I also have some experience with Scala.js with vscode extensions before, so I decided to try implementing the whole extension in Scala.js. It's much more enjoyable, and the effort required is much lower than I anticipated, as most features come for free thanks to metals server and lsp.

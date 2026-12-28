@@ -6,7 +6,7 @@
     "publisher": "doofin",
     "repository": {
         "type": "git",
-        "url": "https://github.com/doofin/vsc-scalajs-demo"
+        "url": "https://github.com/doofin/metals-scalajs"
     },
     "activationEvents": [
         "onLanguage:scala",
@@ -14,8 +14,7 @@
         "workspaceContains:build.sbt",
         "workspaceContains:build.sc",
         "workspaceContains:project/build.properties",
-        "workspaceContains:src/main/scala",
-        "onCommand:extension.helloWorld"
+        "workspaceContains:src/main/scala"
     ],
     "categories": [
         "Other"
