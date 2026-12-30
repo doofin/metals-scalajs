@@ -1,12 +1,10 @@
 package vscextension
 
-import scala.scalajs.js
-import scala.scalajs.js.annotation.JSExportTopLevel
-
+import com.ecofunctor.vsc.*
 import typings.vscode.mod as vscode
 
-import com.ecofunctor.vsc.facade.vscodeUtils.*
-import com.ecofunctor.vsc.*
+import scala.scalajs.js
+import scala.scalajs.js.annotation.JSExportTopLevel
 
 object extensionMain {
 

@@ -1,16 +1,12 @@
 package vscextension
 
+import typings.vscode.mod as vscode
+
 import scala.concurrent.ExecutionContext.Implicits.global
 import scala.concurrent.Future
 import scala.scalajs.js
-import scala.scalajs.js.JSConverters.*
-
-import typings.vscode.mod as vscode
-
-import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
-import typings.nodeFetch.nodeFetchStrings.form
 
 /** Provides functionality to show the current sbt project and platform(js,jvm,native) in the status
   * bar.

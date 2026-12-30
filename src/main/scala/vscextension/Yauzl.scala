@@ -1,14 +1,10 @@
 package vscextension
 
 import scala.scalajs.js
-import scala.scalajs.js.JSConverters.*
 import scala.scalajs.js.annotation.JSImport
-import typings.vscode.mod as vscode
-import typings.node.childProcessMod as childProcess
-import typings.node.pathMod
-import scala.scalajs.js.Promise
-import jsUtils.*
 
+/** Yauzl library is used for unzipping files in Node.js environment.
+  */
 @js.native
 @JSImport("yauzl", JSImport.Namespace)
 private object Yauzl extends js.Object {

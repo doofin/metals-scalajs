@@ -1,15 +1,13 @@
 package vscextension
 
-import scala.scalajs.js
-import scala.scalajs.js.JSConverters.*
-import scala.concurrent.ExecutionContext.Implicits.global
-
+import com.ecofunctor.vsc.facade.vscodeUtils.*
 import typings.vscode.mod as vscode
 
-import com.ecofunctor.vsc.facade.vscodeUtils.*
+import scala.concurrent.ExecutionContext.Implicits.global
+import scala.scalajs.js
+import scala.scalajs.js.JSConverters.*
 
 import projectInfo.*
-import vscode.MessageOptions
 
 object mStatusBar {
   def register(
