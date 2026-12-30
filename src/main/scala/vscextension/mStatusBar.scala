@@ -12,7 +12,11 @@ import projectInfo.*
 import vscode.MessageOptions
 
 object mStatusBar {
-  def register(context: vscode.ExtensionContext, output: vscode.OutputChannel): Unit = {
+  def register(
+      context: vscode.ExtensionContext,
+      output: vscode.OutputChannel,
+      serverVersion: String
+  ): Unit = {
     val item = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100)
     item.text = "mScala"
     item.tooltip = "Show the current sbt project and platform"
@@ -22,7 +26,7 @@ object mStatusBar {
     val command = vscode.commands.registerCommand(
       metalsCmds.ShowProjectInfoCommand,
       { _ =>
-        currentProjectInfo(output).map { message =>
+        currentProjectInfo(output, serverVersion).map { message =>
           vscode.window.showInformationMessage(message)
         }.toJSPromise
       }

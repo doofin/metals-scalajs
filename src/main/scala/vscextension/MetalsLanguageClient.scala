@@ -186,7 +186,11 @@ object MetalsLanguageClient {
 
       // register the Metals CodeLens for main and test
       metalsCodeLens.register(context, client, output)
-      mStatusBar.register(context, output)
+      mStatusBar.register(
+        context,
+        output,
+        serverVersion.split(":").lastOption.getOrElse(serverVersion)
+      )
 
       val importBuildHandler: Any => Any = (_: Any) => {
         output.appendLine("Requesting Metals to import the build.")

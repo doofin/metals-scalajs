@@ -10,6 +10,7 @@ import typings.vscode.mod as vscode
 import com.ecofunctor.vsc.facade.vscodeUtils.*
 
 import jsUtils.*
+import typings.nodeFetch.nodeFetchStrings.form
 
 /** Provides functionality to show the current sbt project and platform(js,jvm,native) in the status
   * bar.
@@ -19,9 +20,9 @@ object projectInfo {
   private case class BuildTarget(name: String, platform: String, sources: Seq[String])
 
   // read the current project information
-  def currentProjectInfo(output: vscode.OutputChannel): Future[String] =
+  def currentProjectInfo(output: vscode.OutputChannel, serverVersion: String): Future[String] =
     readTargets()
-      .flatMap { targets =>
+      .map { targets =>
         val activePath = vscode.window.activeTextEditor.toOption.map(_.document.uri.path)
         val matchingTarget = activePath
           .flatMap(path =>
@@ -31,23 +32,17 @@ object projectInfo {
               .headOption
           )
 
-        val selection =
-          matchingTarget match {
-            case Some(target)              => Future.successful(Some(target))
-            case None if targets.size == 1 => Future.successful(targets.headOption)
-            case None if targets.isEmpty   =>
-              Future.failed(new RuntimeException("No imported sbt/Bloop build targets were found."))
-            case None =>
-              Future.failed(new RuntimeException("multiple build targets found"))
+        val projs =
+          (matchingTarget, targets) match {
+            case (Some(target), _) =>
+              formatTargets(Seq((target.name, target.platform)))
+            case (None, targets) if targets.nonEmpty =>
+              formatTargets(targets.map(target => (target.name, target.platform)))
+            case _ =>
+              "No imported sbt/Bloop build targets."
           }
 
-        selection.map {
-          case Some(target) =>
-            val message = s"Scala Projects: ${target.name} | Platform: ${target.platform}"
-            message
-          case None =>
-            "Project selection cancelled."
-        }
+        s"Metals server: $serverVersion | ,$projs\n"
       }
       .recover { case failure =>
         val message = s"Could not read sbt project information: ${failureMessage(failure)}"
@@ -55,6 +50,9 @@ object projectInfo {
         vscode.window.showErrorMessage(message)
         throw failure
       }
+
+  private[vscextension] def formatTargets(targets: Seq[(String, String)]): String =
+    targets.map { case (name, platform) => s"project $name -> $platform" }.mkString(", ")
 
   private def readTargets(): Future[Seq[BuildTarget]] = {
     val folders = vscode.workspace.workspaceFolders.toOption.toSeq.flatten

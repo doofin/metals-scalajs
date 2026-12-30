@@ -161,7 +161,8 @@ object metalsEnv {
 
     output.appendLine(s"Resolving Metals dependency: $metalsVersion.")
 
-    fetchWith("cs").`catch`[String] { (csFailure: Any) =>
+    val fetch =
+      fetchWith("cs").`catch`[String] { (csFailure: Any) =>
       output.appendLine(
         s"Could not run 'cs'; trying 'coursier': ${failureMessage(csFailure)}"
       )
@@ -174,6 +175,19 @@ object metalsEnv {
         )
       }
     }
+
+    val defaultMetalsVersion =
+      s"org.scalameta:metals_2.13:${MetalsParse.DefaultServerVersion}"
+    if (metalsVersion == defaultMetalsVersion) fetch
+    else
+      val requestedVersion = metalsVersion.stripPrefix("org.scalameta:metals_2.13:")
+      vscode.window
+        .withProgress(
+          vscode.ProgressOptions(vscode.ProgressLocation.Notification)
+            .setTitle(s"Downloading Metals $requestedVersion"),
+          (_, _) => fetch.asInstanceOf[typings.std.PromiseLike[String]]
+        )
+        .asInstanceOf[js.Promise[String]]
   }
 
   private def readRequiredVmOptions(

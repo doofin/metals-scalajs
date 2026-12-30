@@ -84,6 +84,11 @@ This document is mostly hand-written, not generated from AI. so this should be t
 Metals supports two kinds of JSON-RPC endpoints(https://scalameta.org/metals/docs/integrations/new-editor#metals-lsp-extensions):
 - Language Server Protocol: for the main functionality of the server, including editor text synchronization and semantic features such as goto definition.
 - Metals extensions: for additional functionality that is missing in LSP but improves the user experience.
+- when click "mScala" in status bar:when multiple build targets found, display all of them rather than showing error. also display the current metals server version.
+
+## metals v2 and metals version handling
+- when downloading other versions of Metals, display a progress notification
+- investigate the new metals v2(https://metals-lsp.org/), its features compared to the current version 1.6.9
 
 
 ## new features
