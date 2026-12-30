@@ -14,8 +14,12 @@ import metalsServer.*
   */
 object metalsCodeLens {
 
-  def genInitOptions(compilerOptions: compilerOptions, icons: String) =
-    initializationOptions(
+  def genInitOptions(
+      compilerOptions: compilerOptions,
+      icons: String,
+      initializationSettings: js.Dynamic
+  ): initializationOptions = {
+    val defaults = initializationOptions(
       compilerOptions = compilerOptions,
       debuggingProvider = true,
       icons = icons,
@@ -24,6 +28,10 @@ object metalsCodeLens {
       runProvider = true,
       testExplorerProvider = false
     )
+    js.Dynamic.global.Object
+      .applyDynamic("assign")(js.Dynamic.literal(), defaults, initializationSettings)
+      .asInstanceOf[initializationOptions]
+  }
 
   /** Registers the client-side command invoked by CodeLens items provided by Metals over LSP.
     */

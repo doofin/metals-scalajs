@@ -115,6 +115,214 @@
         "configuration": {
             "title": "Metals",
             "properties": {
+                "metals.enableBestEffort": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "window",
+                    "description": "Enable best-effort Scala 3 features when the project does not compile."
+                },
+                "metals.defaultShell": {
+                    "type": "string",
+                    "scope": "machine-overridable",
+                    "description": "Optional shell executable for build operations."
+                },
+                "metals.excludedPackages": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "default": [],
+                    "description": "Packages to exclude from completions, symbol searches, and code actions."
+                },
+                "metals.inlayHints.inferredTypes.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for inferred variable and method return types."
+                },
+                "metals.inlayHints.implicitArguments.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for implicit arguments."
+                },
+                "metals.inlayHints.implicitConversions.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for implicit conversions."
+                },
+                "metals.inlayHints.typeParameters.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for type parameters."
+                },
+                "metals.inlayHints.hintsInPatternMatch.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints in pattern matches."
+                },
+                "metals.inlayHints.byNameParameters.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for by-name parameters."
+                },
+                "metals.inlayHints.namedParameters.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for named parameters."
+                },
+                "metals.inlayHints.hintsXRayMode.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints in X-ray mode."
+                },
+                "metals.inlayHints.closingLabels.enable": {
+                    "type": "boolean",
+                    "description": "Show inlay hints for closing labels."
+                },
+                "metals.sbtScript": {
+                    "type": "string",
+                    "description": "Optional absolute path to the sbt executable used for build import."
+                },
+                "metals.millScript": {
+                    "type": "string",
+                    "description": "Optional absolute path to the Mill executable used for build import."
+                },
+                "metals.mavenScript": {
+                    "type": "string",
+                    "description": "Optional absolute path to the Maven executable used for build import."
+                },
+                "metals.gradleScript": {
+                    "type": "string",
+                    "description": "Optional absolute path to the Gradle executable used for build import."
+                },
+                "metals.scalafmtConfigPath": {
+                    "type": "string",
+                    "description": "Optional absolute path to the .scalafmt.conf file."
+                },
+                "metals.scalafixConfigPath": {
+                    "type": "string",
+                    "description": "Optional absolute path to the .scalafix.conf file."
+                },
+                "metals.scalafixRulesDependencies": {
+                    "type": "array",
+                    "scope": "machine",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "Additional Scalafix rule dependencies, in Coursier dependency notation."
+                },
+                "metals.scalafixLintEnabled": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Enable Scalafix linting with the configured rules."
+                },
+                "metals.bloopVersion": {
+                    "type": "string",
+                    "default": "2.1.2",
+                    "scope": "machine",
+                    "description": "Bloop version used when importing builds."
+                },
+                "metals.bloopJvmProperties": {
+                    "type": "array",
+                    "scope": "machine",
+                    "items": {
+                        "type": "string"
+                    },
+                    "description": "JVM properties passed to the Bloop server."
+                },
+                "metals.bloopSbtAlreadyInstalled": {
+                    "type": "boolean",
+                    "description": "Skip generating project/metals.sbt when sbt-bloop is already installed."
+                },
+                "metals.shutdownBloopOnEditorClose": {
+                    "type": "boolean",
+                    "default": false,
+                    "scope": "machine",
+                    "description": "Shut down Bloop when the last VS Code window using Metals closes."
+                },
+                "metals.superMethodLensesEnabled": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Enable the go-to-super-method code lens."
+                },
+                "metals.enableStripMarginOnTypeFormatting": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Automatically add .stripMargin when continuing a multiline string."
+                },
+                "metals.enableIndentOnPaste": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Adjust pasted Scala code indentation to the current cursor."
+                },
+                "metals.verboseCompilation": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include verbose build-server compilation details in the Metals log."
+                },
+                "metals.testEnvironmentVariables": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "string"
+                    },
+                    "description": "Environment variables passed to tests."
+                },
+                "metals.customProjectRoot": {
+                    "type": "string",
+                    "default": "",
+                    "scope": "machine-overridable",
+                    "description": "Optional relative path to the project root."
+                },
+                "metals.fallbackScalaVersion": {
+                    "type": "string",
+                    "default": "automatic",
+                    "description": "Scala version used for standalone files or unsupported project versions."
+                },
+                "metals.javaFormat.eclipseConfigPath": {
+                    "type": "string",
+                    "description": "Optional absolute path to the Eclipse Java formatter configuration."
+                },
+                "metals.javaFormat.eclipseProfile": {
+                    "type": "string",
+                    "description": "Optional Eclipse Java formatter profile."
+                },
+                "metals.scalaCliLauncher": {
+                    "type": "string",
+                    "description": "Optional path to the Scala CLI launcher."
+                },
+                "metals.defaultBspToBuildTool": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Prefer the build tool as the default build server."
+                },
+                "metals.autoImportBuilds": {
+                    "type": "string",
+                    "default": "off",
+                    "enum": [
+                        "off",
+                        "initial",
+                        "all"
+                    ],
+                    "description": "Automatically import builds on first open or after subsequent changes."
+                },
+                "metals.trace.server": {
+                    "type": "string",
+                    "default": "off",
+                    "enum": [
+                        "off",
+                        "messages",
+                        "verbose"
+                    ],
+                    "scope": "window",
+                    "description": "Trace communication between VS Code and the Metals language server."
+                },
+                "metals.initializationSettings": {
+                    "type": "object",
+                    "default": {},
+                    "scope": "window",
+                    "description": "Additional Metals initialization settings. These take effect after reloading the window.",
+                    "properties": {
+                        "definitionIndexStrategy": {
+                            "type": "string",
+                            "enum": [
+                                "classpath",
+                                "sources"
+                            ],
+                            "description": "Choose whether dependency definitions are indexed from class files or sources."
+                        }
+                    }
+                },
                 "metals.serverVersion": {
                     "type": "string",
                     "default": "1.6.9",
@@ -122,7 +330,12 @@
                 },
                 "metals.javaVersion": {
                     "type": "string",
-                    "default": "11",
+                    "default": "25",
+                    "enum": [
+                        "17",
+                        "21",
+                        "25"
+                    ],
                     "description": "java version to run Metals."
                 },
                 "metals.metalsJavaHome": {
@@ -141,7 +354,13 @@
                         "type": "string",
                         "pattern": "^-((X[a-zA-Z0-9:]+)|(D[a-zA-Z0-9._-]+(=[^\\s]*)?)|(XX:[+-]?[a-zA-Z0-9]+(=[a-zA-Z0-9.,]+)?)|(agentlib:[a-zA-Z0-9]+(=[^\\s]*)?)|(agentpath:[^\\s]+(=[^\\s]*)?)|([a-zA-Z0-9]+))$"
                     },
-                    "default": [],
+                    "default": [
+                        "-Xmx2G",
+                        "-XX:+UseZGC",
+                        "-XX:ZUncommitDelay=30",
+                        "-XX:ZCollectionInterval=5",
+                        "-XX:+IgnoreUnrecognizedVMOptions"
+                    ],
                     "markdownDescription": "Optional JVM properties passed to the Metals server at startup. Use one option per item, for example `-Dhttps.proxyHost=proxy.example.com`, `-Dhttps.proxyPort=8080`, or `-Dmetals.statistics=all`. Changes require restarting the extension host."
                 },
                 "metals.startMcpServer": {

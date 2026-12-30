@@ -1,5 +1,7 @@
 package vscextension
 
+import scala.scalajs.js
+
 import munit.FunSuite
 
 class MetalsMvpSupportSuite extends FunSuite {
@@ -20,6 +22,36 @@ class MetalsMvpSupportSuite extends FunSuite {
       Right("org.scalameta:metals_2.13:1.6.9")
     )
     assert(MetalsParse.metalsCoordinate("1.6.9\n--offline").isLeft)
+  }
+
+  test("accepts supported Metals Java versions") {
+    assertEquals(MetalsParse.requiredJavaVersion("17"), Right(17))
+    assertEquals(MetalsParse.requiredJavaVersion("21"), Right(21))
+    assertEquals(MetalsParse.requiredJavaVersion("25"), Right(25))
+    assert(MetalsParse.requiredJavaVersion("16").isLeft)
+  }
+
+  test("merges configured Metals initialization settings") {
+    val options = metalsCodeLens
+      .genInitOptions(
+        metalsServer.compilerOptions(
+          completionCommand = "suggest",
+          overrideDefFormat = "unicode",
+          parameterHintsCommand = "hints"
+        ),
+        "vscode",
+        js.Dynamic.literal(definitionIndexStrategy = "sources")
+      )
+      .asInstanceOf[js.Dynamic]
+
+    assertEquals(
+      options.selectDynamic("definitionIndexStrategy").asInstanceOf[String],
+      "sources"
+    )
+    assertEquals(
+      options.selectDynamic("testExplorerProvider").asInstanceOf[Boolean],
+      false
+    )
   }
 
   test("validates and trims Metals JVM server properties") {

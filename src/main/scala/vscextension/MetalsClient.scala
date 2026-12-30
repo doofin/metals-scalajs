@@ -18,7 +18,8 @@ object MetalsClient {
       javaVersion: Int,
       serverVersion: String,
       serverProperties: Seq[String],
-      icons: String
+      icons: String,
+      initializationSettings: js.Dynamic
   )
 
   def vsConfig2metals(cfg: vscode.WorkspaceConfiguration) = {
@@ -30,6 +31,8 @@ object MetalsClient {
     val serverPropertiesValue =
       cfg.get[js.Array[String]]("serverProperties", js.Array[String]()).toSeq
     val iconsValue = getCfg(cfg, "icons", "vscode")
+    val initializationSettings =
+      cfg.get[js.Dynamic]("initializationSettings", js.Dynamic.literal())
     (
       MetalsParse.requiredJavaVersion(javaVersionValue),
       MetalsParse.metalsCoordinate(serverVersion),
@@ -47,7 +50,8 @@ object MetalsClient {
           javaVersionP,
           serverVersionP,
           serverProperties,
-          icons
+          icons,
+          initializationSettings
         )
       case x =>
         throw new Exception(s"Failed to parse Metals configuration: $x")
@@ -79,7 +83,8 @@ object MetalsClient {
           parsedCfg.serverVersion,
           runtime,
           parsedCfg.serverProperties,
-          parsedCfg.icons
+          parsedCfg.icons,
+          parsedCfg.initializationSettings
         )
       }
 

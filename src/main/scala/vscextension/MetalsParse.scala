@@ -3,6 +3,7 @@ package vscextension
 object MetalsParse {
   val DefaultServerVersion = "1.6.9"
   val DefaultJavaVersion = 25
+  private val SupportedJavaVersions = Set(17, 21, 25)
 
   private val JavaVersionPattern =
     """(?i)(?:openjdk|java) version "(?:1\.)?\d+""".r
@@ -23,9 +24,9 @@ object MetalsParse {
 
   def requiredJavaVersion(value: String): Either[String, Int] =
     value.toIntOption
-      .filter(_ >= DefaultJavaVersion)
+      .filter(SupportedJavaVersions.contains)
       .toRight(
-        s"metals.javaVersion must be an integer of at least $DefaultJavaVersion."
+        s"metals.javaVersion must be one of: ${SupportedJavaVersions.toSeq.sorted.mkString(", ")}."
       )
 
   def metalsCoordinate(version: String): Either[String, String] =
@@ -36,7 +37,8 @@ object MetalsParse {
     }
 
   def serverProperties(values: Seq[String]): Either[String, Seq[String]] = {
-    val properties = values.iterator.map(value => Option(value).fold("")(_.trim))
+    val properties = values.iterator
+      .map(value => Option(value).fold("")(_.trim))
       .filter(_.nonEmpty)
       .toSeq
     val invalidCount = properties.count(value => !JvmOptionPattern.matches(value))

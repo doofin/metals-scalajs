@@ -57,21 +57,34 @@ This document is mostly hand-written, not generated from AI. so this should be t
 - add syntax highlighting on hover tooltip(show syntax highlighted scala code in the tooltip), similar to the original extension at src-res/metals-vscode
 - add code lens support for unit tests, similar to the original extension.
 - when code lens is unavailable, show a message 
-- [x] Ensure Scala syntax grammar is installed so modifiers such as `private` and `final` are highlighted in the editor and hover tooltip.
+- Ensure Scala syntax grammar is installed so modifiers such as `private` and `final` are highlighted in the editor and hover tooltip.
 - investigate if we can use better type information for lsp request like client.sendRequest. refer to src-res/metals for server side code. don't code yet.
-- [x] Add a New Scala File command to Explorer folder context menus, using Metals' `new-scala-file` request.
-- [x] look at original extension for creating new Scala files. use quick pick
+- Add a New Scala File command to Explorer folder context menus, using Metals' `new-scala-file` request.
+- look at original extension for creating new Scala files. use quick pick
 - create new Scala files: not work after last changes.
-- [x] Support Metals settings for JVM properties, MCP, test Code Lenses, icons, semantic highlighting, and project Java home.
+- Support Metals settings for JVM properties, MCP, test Code Lenses, icons, semantic highlighting, and project Java home.
 - go to symbol in workspace: implement a middle ware to filter out symbols which are not in the current workspace.(allow user to hide symbols in library,etc)
 - add a test case in BrowsePackageFilesSuite for `typings.vscode.mod`(under `.metals/readonly/dependencies/vscode_sjs1_3-sources.jar/typings/vscode/mod/`) so it can resolve package paths to this folder(the quick pick contains this folder item). assuming the folder exists, no need to mock/create it.
 
 5th phase: 
 - Expose Metals' "Recompile workspace" and confirmation-based "Clear caches and reimport project" commands through the Command Palette.
-- REPL support for interactive Scala sessions(sbt console) like a Haskell-style REPL
 - code action for case split(match exhaustive). we already have autocompletion for match case via lsp. it will provide code actions for a value
 - Add a code action to case-split a value into an exhaustive match. needs implementation on server side.
 - setup github actions for release  to build vsix so that users can easily download it from github. make the action trigger on new tags.
+
+## REPL feature
+- REPL support for interactive Scala sessions(sbt console) like a Haskell-style REPL
+
+
+## metals configuration
+- Metals User Configuration:check original extension, and make metals configuration complete
+- make package.json modular: split the configuration section into a separate file.
+
+## metals extra features
+Metals supports two kinds of JSON-RPC endpoints(https://scalameta.org/metals/docs/integrations/new-editor#metals-lsp-extensions):
+- Language Server Protocol: for the main functionality of the server, including editor text synchronization and semantic features such as goto definition.
+- Metals extensions: for additional functionality that is missing in LSP but improves the user experience.
+
 
 ## new features
 Here's potential new features aside from the original extension:

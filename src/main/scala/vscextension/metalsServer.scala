@@ -22,7 +22,7 @@ object metalsServer {
   val MetalsInputBoxRequest = "metals/inputBox"
   val MetalsQuickPickRequest = "metals/quickPick"
 
-  // below types should match the server side
+  // below types should match the server side InitializationOptions.scala
 
   @js.native
   trait initializationOptions extends js.Object {

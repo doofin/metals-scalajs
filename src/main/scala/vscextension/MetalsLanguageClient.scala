@@ -106,7 +106,8 @@ object MetalsLanguageClient {
       serverVersion: String,
       runtime: MetalsRuntime,
       serverProperties: Seq[String],
-      icons: String
+      icons: String,
+      initializationSettings: js.Dynamic
   ): js.Promise[Unit] = {
     val serverArgs = runtime.requiredVmOptions.toSeq ++ Seq(
       "-Xss4m",
@@ -142,7 +143,8 @@ object MetalsLanguageClient {
             overrideDefFormat = "unicode",
             parameterHintsCommand = "editor.action.triggerParameterHints"
           ),
-          icons
+          icons,
+          initializationSettings
         ),
         middleware = metalsLspMiddleware.mMiddleware(() => activeClient)
       )
